@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KTS Singen – Mediaplaner 2026/27</title>
+<style>
+  :root{
+    --blau:#1d4e89; --blau-hell:#eaf1f8; --gruen:#2e7d32; --gruen-hell:#e6f3e6;
+    --gelb:#b26a00; --gelb-hell:#fdf3e0; --rot:#b3261e; --rot-hell:#fbeaea;
+    --grau:#5f6368; --grau-hell:#f4f5f7; --rand:#d9dde3; --text:#1f2430;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif;margin:0;background:#fafbfc;color:var(--text);font-size:16px;}
+  header{background:var(--blau);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  header h1{font-size:20px;margin:0;font-weight:600;}
+  header .saison{opacity:.8;font-size:14px;}
+  nav{display:flex;background:#fff;border-bottom:2px solid var(--rand);padding:0 12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;}
+  nav button{border:none;background:none;padding:14px 18px;font-size:16px;cursor:pointer;color:var(--grau);border-bottom:3px solid transparent;font-weight:500;}
+  nav button.aktiv{color:var(--blau);border-bottom-color:var(--blau);font-weight:700;}
+  main{padding:20px;max-width:1250px;margin:0 auto;}
+  h2{font-size:20px;margin:8px 0 14px;}
+  h3{font-size:16px;margin:16px 0 8px;}
+  .karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;}
+  .karte{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:14px 16px;}
+  .karte .wert{font-size:26px;font-weight:700;}
+  .karte .label{font-size:13px;color:var(--grau);margin-top:2px;}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rand);border-radius:8px;overflow:hidden;}
+  th{background:var(--blau-hell);text-align:left;padding:10px;font-size:13px;color:var(--blau);text-transform:uppercase;letter-spacing:.3px;}
+  td{padding:10px;border-top:1px solid var(--rand);font-size:15px;vertical-align:top;}
+  tr.klickbar{cursor:pointer;}
+  tr.klickbar:hover{background:var(--blau-hell);}
+  .pille{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;}
+  .pA{background:var(--rot-hell);color:var(--rot);} .pB{background:var(--gelb-hell);color:var(--gelb);} .pC{background:var(--grau-hell);color:var(--grau);}
+  .sGeplant{background:var(--blau-hell);color:var(--blau);} .sGebucht{background:var(--gelb-hell);color:var(--gelb);} .sErledigt{background:var(--gruen-hell);color:var(--gruen);}
+  .ampelOK{background:var(--gruen-hell);color:var(--gruen);} .ampelWarn{background:var(--gelb-hell);color:var(--gelb);} .ampelRot{background:var(--rot-hell);color:var(--rot);}
+  button.aktion{background:var(--blau);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer;font-weight:600;}
+  button.aktion.sekundaer{background:#fff;color:var(--blau);border:2px solid var(--blau);}
+  button.aktion.klein{padding:6px 10px;font-size:13px;}
+  button.aktion:hover{opacity:.9;}
+  .leiste{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  select,input[type=text],input[type=number],input[type=date],textarea{padding:9px;border:1px solid var(--rand);border-radius:8px;font-size:15px;font-family:inherit;background:#fff;}
+  .balkenzeile{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .balkenzeile .bname{width:130px;font-size:14px;}
+  .balken{flex:1;background:var(--grau-hell);border-radius:6px;height:22px;position:relative;overflow:hidden;}
+  .balken > div{height:100%;background:var(--blau);border-radius:6px;}
+  .balkenzeile .bwert{width:110px;font-size:14px;text-align:right;}
+  dialog{border:none;border-radius:12px;padding:0;max-width:640px;width:94%;box-shadow:0 10px 40px rgba(0,0,0,.25);}
+  dialog::backdrop{background:rgba(0,0,0,.35);}
+  .dkopf{background:var(--blau);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;}
+  .dkopf h3{margin:0;font-size:17px;}
+  .dkopf button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;}
+  .dinhalt{padding:18px 20px;}
+  .feld{margin-bottom:12px;}
+  .feld label{display:block;font-size:13px;font-weight:600;color:var(--grau);margin-bottom:4px;}
+  .feld input,.feld select,.feld textarea{width:100%;}
+  .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .hinweis{background:var(--blau-hell);border-left:4px solid var(--blau);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px;line-height:1.5;}
+  .warnbox{background:var(--gelb-hell);border-left:4px solid var(--gelb);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px;line-height:1.5;}
+  .rotbox{background:var(--rot-hell);border-left:4px solid var(--rot);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px;line-height:1.5;font-weight:600;}
+  .kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .kalwt{font-size:12px;font-weight:700;color:var(--blau);text-align:center;padding:4px 0;}
+  .kaltag{background:#fff;border:1px solid var(--rand);border-radius:6px;min-height:88px;padding:4px;font-size:12px;}
+  .kaltag.kalleer{background:transparent;border:none;min-height:0;}
+  .kaltag.kalheute{outline:2px solid var(--blau);}
+  .kalnum{font-weight:700;color:var(--grau);font-size:11px;}
+  .kalitem{border-radius:4px;padding:2px 4px;margin-top:3px;cursor:pointer;font-size:11px;line-height:1.25;overflow:hidden;}
+  .kalitem.kalva{background:var(--blau);color:#fff;}
+  .kalitem.kalueberf{outline:2px solid var(--rot);}
+  .sEntfällt{background:var(--grau-hell);color:var(--grau);text-decoration:line-through;}
+  tr.zErl td{background:var(--gruen-hell);}
+  tr.zGelb td{background:var(--gelb-hell);}
+  tr.zRot td{background:var(--rot-hell);}
+  tr.zEntf td{background:var(--grau-hell);opacity:.6;}
+  .hakBtn{border:1px solid var(--rand);background:#fff;border-radius:6px;cursor:pointer;font-size:14px;padding:2px 8px;margin-right:4px;}
+  .hakBtn:hover{border-color:var(--blau);}
+  .hakBtn.aktivG{background:var(--gruen);color:#fff;border-color:var(--gruen);}
+  .hakBtn.aktivX{background:var(--grau);color:#fff;border-color:var(--grau);}
+  .regel{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:16px 18px;margin-bottom:12px;line-height:1.55;}
+  .regel b{color:var(--blau);}
+  .detailkopf{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;}
+  .zurueck{color:var(--blau);cursor:pointer;font-weight:600;margin-bottom:10px;display:inline-block;}
+  .fussnote{color:var(--grau);font-size:13px;margin-top:6px;}
+  .empfehlung{background:var(--gruen-hell);border-left:4px solid var(--gruen);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px;line-height:1.55;}
+  @media print{ nav,header .werkzeuge,button.aktion{display:none!important;} body{background:#fff;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>KTS Singen · Mediaplaner</h1>
+  <span class="saison">Saison 2026/27 · Marketingbudget 80.000 €</span>
+  <span style="flex:1"></span>
+  <span class="werkzeuge" style="display:flex;align-items:center;gap:10px;">
+    <span id="syncStatus" style="font-size:13px;color:#cfd4da;white-space:nowrap;">● lade…</span>
+    <button class="aktion sekundaer klein" style="background:#fff" onclick="datenExport()">Daten sichern</button>
+    <button class="aktion sekundaer klein" style="background:#fff" onclick="document.getElementById('importDatei').click()">Daten laden</button>
+    <input type="file" id="importDatei" accept=".json" style="display:none" onchange="datenImport(this)">
+  </span>
+</header>
+<nav id="hauptnav">
+  <button data-tab="uebersicht" class="aktiv" onclick="zeigeTab('uebersicht')">Übersicht</button>
+  <button data-tab="produktionen" onclick="zeigeTab('produktionen')">Produktionen</button>
+  <button data-tab="schaltungen" onclick="zeigeTab('schaltungen')">Schaltungen</button>
+  <button data-tab="projektplan" onclick="zeigeTab('projektplan')">Projektplan</button>
+  <button data-tab="auswertung" onclick="zeigeTab('auswertung')">Auswertung</button>
+  <button data-tab="saisons" onclick="zeigeTab('saisons')">Saisons</button>
+  <button data-tab="spielregeln" onclick="zeigeTab('spielregeln')">Spielregeln</button>
+</nav>
+<main id="inhalt"></main>
+
+<dialog id="schaltungDialog">
+  <div class="dkopf"><h3 id="sdTitel">Schaltung</h3><button onclick="document.getElementById('schaltungDialog').close()">×</button></div>
+  <div class="dinhalt">
+    <input type="hidden" id="sdId">
+    <div class="feld"><label>Produktion</label><select id="sdProd"></select></div>
+    <div class="zweispaltig">
+      <div class="feld"><label>Kanal</label><select id="sdKanal">
+        <option>Social Media</option><option>Print</option><option>Radio</option>
+        <option>Out of Home</option><option>Kooperation</option><option>Newsletter</option><option>Presse</option><option>Sonstiges</option>
+      </select></div>
+      <div class="feld"><label>Status</label><select id="sdStatus"><option>Geplant</option><option>Gebucht</option><option>Erledigt</option><option>Entfällt</option></select></div>
+    </div>
+    <div class="feld"><label>Medium / Titel (z. B. „Südkurier ¼ Seite", „Instagram-Kampagne")</label><input type="text" id="sdMedium"></div>
+    <div class="feld"><label>Beschreibung</label><input type="text" id="sdBeschreibung"></div>
+    <div class="feld"><label>Bewirbt zusätzlich (optional – Kosten werden 50/50 auf beide Produktionen geteilt)</label><select id="sdProd2"></select></div>
+    <div class="feld" style="display:flex;align-items:center;gap:10px;">
+      <input type="checkbox" id="sdWeiter" style="width:auto;transform:scale(1.4);margin:0;">
+      <label for="sdWeiter" style="margin:0;font-size:14px;font-weight:normal;color:var(--text);">Weiterberechnung – Kosten werden weiterberechnet (z. B. Volksbühne), zählt <b>nicht</b> gegen unser Budget</label>
+    </div>
+    <div class="zweispaltig">
+      <div class="feld"><label>Start</label><input type="date" id="sdStart"></div>
+      <div class="feld"><label>Ende</label><input type="date" id="sdEnde"></div>
+    </div>
+    <div class="zweispaltig">
+      <div class="feld"><label>Kosten (€)</label><input type="number" id="sdKosten" min="0" step="10"></div>
+      <div class="feld"><label>Verantwortlich</label><input type="text" id="sdWer"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+      <button class="aktion sekundaer" id="sdLoeschen" onclick="schaltungLoeschen()">Löschen</button>
+      <button class="aktion" onclick="schaltungSpeichern()">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="produktionDialog">
+  <div class="dkopf"><h3>Neue Produktion anlegen</h3><button onclick="document.getElementById('produktionDialog').close()">×</button></div>
+  <div class="dinhalt">
+    <div class="feld"><label>Veranstaltung</label><input type="text" id="pdName"></div>
+    <div class="zweispaltig">
+      <div class="feld"><label>Genre</label><input type="text" id="pdGenre" placeholder="z. B. Theater, Klassik, Tanz"></div>
+      <div class="feld"><label>Ring</label><select id="pdRing"><option value="">– keiner –</option><option>SR</option><option>KO</option><option>MU</option><option>VO</option><option>K1</option><option>K2</option><option>SY</option><option>KA</option><option>ST</option><option>SV</option></select></div>
+    </div>
+    <div class="zweispaltig">
+      <div class="feld"><label>Datum</label><input type="date" id="pdDatum"></div>
+      <div class="feld"><label>Stufe</label><select id="pdStufe"><option>A</option><option selected>B</option><option>C</option></select></div>
+    </div>
+    <div class="feld"><label>Zielgruppen-Profil</label><select id="pdProfil"></select></div>
+    <div style="display:flex;justify-content:flex-end"><button class="aktion" onclick="produktionSpeichern()">Anlegen</button></div>
+  </div>
+</dialog>
+
+<script>
+/* ================= DATEN ================= */
+const KANAELE = ["Social Media","Print","Radio","Out of Home","Kooperation"];
+const STUFEN = { A:{name:"A – Zugpferd"}, B:{name:"B – Standard"}, C:{name:"C – Basis"}, X:{name:"— läuft über Kampagne"} };
+const STUFEN_DEFAULT = {A:6000, B:3000, C:1500, X:0};
+function stufenBudget(k){
+  if(k==="X") return 0;
+  return (daten && daten.stufenBudgets && daten.stufenBudgets[k]!=null) ? daten.stufenBudgets[k] : STUFEN_DEFAULT[k];
+}
+
+/* Kanal-Splits je Profil (Anteile in %) */
+/* plattform = Buchungs-Gewichtung je Zielgruppe (Setzung, Richtung belegt durch
+   ARD/ZDF-Medienstudie 2025: Instagram Ø 37 J., Facebook Ø 45 J., TikTok Ø 32 J.) */
+const PROFILE = {
+  zugpferd:  {name:"Breites Publikum / Zugpferd (35–75)", split:{"Social Media":35,"Print":20,"Radio":10,"Out of Home":25,"Kooperation":10},
+              plattform:"Facebook 60 % + Instagram 40 %",
+              tipp:"Zwei Ausspielungen: Reels für die Jüngeren, Bild-Post mit Ticket-Link für die Älteren."},
+  schauspiel:{name:"Schauspiel / Komödie (45–75)",        split:{"Social Media":40,"Print":25,"Radio":0,"Out of Home":20,"Kooperation":15},
+              plattform:"Facebook 60 % + Instagram 40 %",
+              tipp:"Facebook trägt (Ø-Alter 45); Instagram wächst bei 50–69 gerade am stärksten – mitbespielen."},
+  familie:   {name:"Kinder & Familie (Eltern 30–45)",     split:{"Social Media":40,"Print":10,"Radio":0,"Out of Home":15,"Kooperation":35},
+              plattform:"Instagram 70 % + Facebook 30 %",
+              tipp:"Instagram-Nutzer sind im Schnitt 37 – exakt die Eltern. Reels zeigen, Ferienzeiten beachten."},
+  klassik:   {name:"Symphonie / Klassik groß (60+)",      split:{"Social Media":25,"Print":35,"Radio":0,"Out of Home":15,"Kooperation":25},
+              plattform:"Facebook 80 % + Instagram 20 %",
+              tipp:"Publikum 60+ liest auf Facebook Artikel – Bild-Text-Post mit VVK-Link schlägt hier Video."},
+  kammer:    {name:"Kammermusik / Studio (60+)",          split:{"Social Media":30,"Print":30,"Radio":0,"Out of Home":10,"Kooperation":30},
+              plattform:"Facebook 80 % + Instagram 20 %",
+              tipp:"Kleine, gezielte Posts an Bestandspublikum; Artikel-Format statt Video."},
+  jung:      {name:"Jung & Urban (20–45)",                split:{"Social Media":60,"Print":0,"Radio":0,"Out of Home":20,"Kooperation":20},
+              plattform:"Instagram 60 % + TikTok 40 %",
+              tipp:"Nur Video funktioniert (91 % der U30 sind in Social Media, Print bei ~6 Min./Tag). TikTok organisch testen, Insta-Reels bezahlt pushen. Kooperationen: Clubs, Hochschulen, Gastro."}
+};
+
+/* Produktionen 2026/27 – vorbefüllt aus dem bisherigen Planungsdokument.
+   Stufe = fachliche Ersteinschätzung, kann jederzeit geändert werden. */
+const START_PRODUKTIONEN = [
+ {id:"27-001",name:"Mozart Group",genre:"Comedy/Klassik",ring:"MU",datum:"2026-10-09",stufe:"A",profil:"zugpferd",notiz:"International bekannt, viral stark – Video-Material nutzen. Sold-out-Kandidat."},
+ {id:"27-002",name:"Eine Mords Freundin",genre:"Theater",ring:"MU",datum:"2026-10-16",stufe:"B",profil:"schauspiel",notiz:"Krimikomödie, breites Ü50-Publikum."},
+ {id:"27-003",name:"Monet Quintett",genre:"Konzert",ring:"KA",datum:"2026-10-17",stufe:"C",profil:"kammer",notiz:"Abo-getragen, wenig Freiverkauf nötig."},
+ {id:"27-004",name:"Die Schule der magischen Dichter",genre:"Kindertheater",ring:"K2",datum:"2026-10-19",stufe:"B",profil:"familie",notiz:"Eltern 30–45 über Social erreichen, Schulen/Kitas direkt."},
+ {id:"27-005",name:"Just Heine",genre:"Klassik/Literatur",ring:"ST",datum:"2026-10-14",stufe:"C",profil:"kammer",notiz:"Nischenpublikum, gezielt statt breit."},
+ {id:"27-006",name:"Blind",genre:"Theater",ring:"SR",datum:"2026-11-12",stufe:"C",profil:"schauspiel",notiz:"Abo-Basis Schauspielring, Restkarten gezielt bewerben."},
+ {id:"27-007",name:"1. Symphoniekonzert",genre:"Klassik",ring:"SY",datum:"2026-11-28",stufe:"B",profil:"klassik",notiz:"Saisonauftakt – lohnt sichtbaren Auftritt."},
+ {id:"27-008",name:"Achtsam morden",genre:"Theater",ring:"KO",datum:"2026-12-10",stufe:"A",profil:"zugpferd",notiz:"Bestseller-Vorlage = eingebaute Bekanntheit. Zugkraft nutzen."},
+ {id:"27-009",name:"Das tapfere Schneiderlein (3 Termine)",genre:"Weihnachtsmärchen",ring:"K1",datum:"2026-12-14",stufe:"A",profil:"familie",notiz:"EINE Kampagne für alle 3 Termine (14.–15.12.). Schulen & Familien, früh starten."},
+ {id:"27-010",name:"Das tapfere Schneiderlein (2. Termin)",genre:"Weihnachtsmärchen",ring:"K1",datum:"2026-12-14",stufe:"X",profil:"familie",notiz:"Läuft über Kampagne 27-009."},
+ {id:"27-011",name:"Das tapfere Schneiderlein (3. Termin)",genre:"Weihnachtsmärchen",ring:"K1",datum:"2026-12-15",stufe:"X",profil:"familie",notiz:"Läuft über Kampagne 27-009."},
+ {id:"27-012",name:"Neujahrskonzert",genre:"Klassik",ring:"SY",datum:"2027-01-09",stufe:"B",profil:"klassik",notiz:"Traditionstermin, verkauft sich früh – VVK ab Herbst pushen, dann sparen."},
+ {id:"27-013",name:"Best of Varieté",genre:"Show/Varieté",ring:"SV",datum:"2027-01-16",stufe:"A",profil:"zugpferd",notiz:"Freier Verkauf, breites Publikum, visuell stark – Social-Video priorisieren."},
+ {id:"27-014",name:"Aris Quartett",genre:"Klassik",ring:"KA",datum:"2027-01-23",stufe:"C",profil:"kammer",notiz:"Abo-getragen."},
+ {id:"27-015",name:"Der Abschiedsbrief",genre:"Theater",ring:"SR",datum:"2027-01-24",stufe:"C",profil:"schauspiel",notiz:"Abo-Basis, Restkarten gezielt."},
+ {id:"27-016",name:"Pippi Langstrumpf",genre:"Kindertheater",ring:"K1",datum:"2027-02-22",stufe:"B",profil:"familie",notiz:"Starke Marke – verkauft fast von selbst, trotzdem früh sichtbar sein."},
+ {id:"27-017",name:"Klavierabend: Lukas Katter",genre:"Klassik",ring:"ST",datum:"2027-02-27",stufe:"C",profil:"kammer",notiz:"Nische, Musikschul-Kooperation prüfen."},
+ {id:"27-018",name:"eVolution Dance Theater: Cosmos",genre:"Tanz",ring:"MU",datum:"2027-03-11",stufe:"B",profil:"zugpferd",notiz:"Extrem visuell – lebt von Bewegtbild auf Social. Print bringt hier wenig."},
+ {id:"27-019",name:"3. Symphoniekonzert",genre:"Klassik",ring:"SY",datum:"2027-03-13",stufe:"C",profil:"klassik",notiz:"Abo-getragen."},
+ {id:"27-020",name:"In 80 Tagen um die Welt",genre:"Kindertheater",ring:"K2",datum:"2027-03-15",stufe:"B",profil:"familie",notiz:"Bekannter Stoff, Schulen ansprechen."},
+ {id:"27-021",name:"Fisch sucht Fahrrad",genre:"Komödie",ring:"KO",datum:"2027-03-18",stufe:"B",profil:"schauspiel",notiz:"Komödien-Klassiker, breites Publikum 45+."},
+ {id:"27-022",name:"Opium",genre:"Klassik",ring:"KA",datum:"2027-03-20",stufe:"C",profil:"kammer",notiz:"Abo-getragen."},
+ {id:"27-023",name:"Wir müssen reden",genre:"Theater",ring:"KO",datum:"2027-04-08",stufe:"B",profil:"schauspiel",notiz:"Komödienring, Paare 40–65 als Kernzielgruppe."},
+ {id:"27-024",name:"Messian Quartett",genre:"Klassik",ring:"ST",datum:"2027-04-10",stufe:"C",profil:"kammer",notiz:"Nische."},
+ {id:"27-025",name:"Putsch",genre:"Theater",ring:"SR",datum:"2027-04-28",stufe:"C",profil:"schauspiel",notiz:"Saisonabschluss Schauspielring."}
+];
+
+/* Saisonrückblick 2025/26 – importiert aus KTS_Saisonrueckblick_v7.xlsx */
+const ARCHIV_2526 = [{"id": "26-001","ring": "SR","ring2": "","name": "1, Symphoniekonzert","genre": "Symphonie","datum": "2025-09-27","kapazitaet": 847,"besucher": 525,"prodkosten": 13755,"marketing": 445,"umsatz": 10568.05,"punkte": 35,"intensitaet": "Mittel","note": 4,"fazit": "","wieder": "5"},{"id": "26-002","ring": "KA","ring2": "","name": "Novo Quartett","genre": "Kammer","datum": "2025-11-15","kapazitaet": 417,"besucher": 183,"prodkosten": 5311,"marketing": 550,"umsatz": 3525.64,"punkte": 29,"intensitaet": "Niedrig","note": 3,"fazit": "","wieder": "3"},{"id": "26-003","ring": "K2","ring2": "","name": "Eureka Familienkonzert","genre": "Kinder 2","datum": "2025-11-17","kapazitaet": 639,"besucher": 205,"prodkosten": 3110,"marketing": 1000,"umsatz": 1303.88,"punkte": 26,"intensitaet": "Niedrig","note": 2,"fazit": "","wieder": "1"},{"id": "26-004","ring": "K2","ring2": "","name": "Eureka Familienkonzert","genre": "Kinder 2","datum": "2025-11-17","kapazitaet": 842,"besucher": 415,"prodkosten": 3110,"marketing": 1000,"umsatz": 3161.32,"punkte": 24,"intensitaet": "Niedrig","note": 2,"fazit": "","wieder": "1"},{"id": "26-005","ring": "KO","ring2": "","name": "Jesus liebt mich","genre": "Komödie","datum": "2025-11-25","kapazitaet": 838,"besucher": 444,"prodkosten": 10995,"marketing": 1500,"umsatz": 9721.42,"punkte": 31,"intensitaet": "Mittel","note": 3,"fazit": "","wieder": "3"},{"id": "26-006","ring": "SR","ring2": "","name": "Sie sagt er sagt","genre": "Schauspiel","datum": "2025-11-29","kapazitaet": 635,"besucher": 271,"prodkosten": 12231,"marketing": 1900,"umsatz": 6181.27,"punkte": 29,"intensitaet": "Niedrig","note": 4,"fazit": "","wieder": "3"},{"id": "26-007","ring": "SR","ring2": "","name": "Meine Name ist Erling","genre": "Schauspiel","datum": "2025-12-11","kapazitaet": 635,"besucher": 425,"prodkosten": 9519,"marketing": 1600,"umsatz": 9196.99,"punkte": 30,"intensitaet": "Mittel","note": 3,"fazit": "","wieder": "3"},{"id": "26-008","ring": "SV","ring2": "","name": "Weihnachtsmärchen Bremer","genre": "Kinder 1","datum": "2025-12-15","kapazitaet": 842,"besucher": 840,"prodkosten": 4300,"marketing": 250,"umsatz": 5448.3,"punkte": 40,"intensitaet": "Hoch","note": 5,"fazit": "","wieder": "5"},{"id": "26-009","ring": "K1","ring2": "","name": "Weihnachtsmärchen Bremer","genre": "Kinder 1","datum": "2025-12-15","kapazitaet": 842,"besucher": 821,"prodkosten": 4300,"marketing": 250,"umsatz": 6678.92,"punkte": 40,"intensitaet": "Hoch","note": 5,"fazit": "","wieder": "5"},{"id": "26-010","ring": "K1","ring2": "VO","name": "Weihnachtsmärchen Bremer","genre": "Kinder 1","datum": "2025-12-16","kapazitaet": 842,"besucher": 840,"prodkosten": 4000,"marketing": 250,"umsatz": 5375.58,"punkte": 40,"intensitaet": "Hoch","note": 5,"fazit": "","wieder": "5"},{"id": "26-011","ring": "SY","ring2": "","name": "Neujahrskonzert","genre": "Symphonie","datum": "2026-01-10","kapazitaet": 1088,"besucher": 1086,"prodkosten": 13310,"marketing": 1200,"umsatz": 27980.77,"punkte": 42,"intensitaet": "Hoch","note": 5,"fazit": "","wieder": "5"},{"id": "26-012","ring": "MU","ring2": "","name": "Slapstick Scherzo","genre": "Musik","datum": "2026-02-05","kapazitaet": 815,"besucher": 513,"prodkosten": 18410,"marketing": 5480,"umsatz": 13969.21,"punkte": 28,"intensitaet": "Niedrig","note": 4,"fazit": "","wieder": "4"},{"id": "26-013","ring": "KO","ring2": "","name": "Endlich allein","genre": "Komödie","datum": "2026-02-26","kapazitaet": 838,"besucher": 677,"prodkosten": 8290,"marketing": 676,"umsatz": 15402.27,"punkte": 33,"intensitaet": "Mittel","note": 5,"fazit": "","wieder": "5"},{"id": "26-014","ring": "KA","ring2": "","name": "Guadagnini Trio","genre": "Kammer","datum": "2026-02-28","kapazitaet": 417,"besucher": 196,"prodkosten": 4980,"marketing": 890,"umsatz": 3964.02,"punkte": 29,"intensitaet": "Niedrig","note": 4,"fazit": "","wieder": "3"},{"id": "26-015","ring": "K2","ring2": "","name": "Anouk","genre": "Kinder 2","datum": "2026-03-02","kapazitaet": 842,"besucher": 733,"prodkosten": 8396,"marketing": 400,"umsatz": 8029.86,"punkte": 37,"intensitaet": "Mittel","note": 4,"fazit": "","wieder": "5"},{"id": "26-016","ring": "MU","ring2": "","name": "John Lehrer","genre": "Musik","datum": "2026-03-08","kapazitaet": 815,"besucher": 738,"prodkosten": 15503,"marketing": 4890,"umsatz": 20756.73,"punkte": 39,"intensitaet": "Mittel","note": 4,"fazit": "","wieder": "5"},{"id": "26-017","ring": "KO","ring2": "","name": "Es ist nur eine Phase Hase","genre": "Komödie","datum": "2026-03-19","kapazitaet": 838,"besucher": 602,"prodkosten": 11290,"marketing": 645,"umsatz": 13769.4,"punkte": 28,"intensitaet": "Niedrig","note": 4,"fazit": "","wieder": "5"},{"id": "26-018","ring": "KA","ring2": "","name": "Federspiel","genre": "Kammer","datum": "2026-03-20","kapazitaet": 417,"besucher": 333,"prodkosten": 11251,"marketing": 1261,"umsatz": 5743.25,"punkte": 35,"intensitaet": "Mittel","note": 5,"fazit": "","wieder": "5"},{"id": "26-019","ring": "SV","ring2": "","name": "Feuerwehrmann Sam","genre": "Kinder 1","datum": "2026-03-23","kapazitaet": 842,"besucher": 642,"prodkosten": 6499,"marketing": 400,"umsatz": 7464.92,"punkte": 34,"intensitaet": "Mittel","note": 4,"fazit": "","wieder": "5"},{"id": "26-020","ring": "MU","ring2": "","name": "Rendevous mit dem Pink Panther","genre": "Musik","datum": "2026-04-11","kapazitaet": 815,"besucher": 341,"prodkosten": 12610,"marketing": 1300,"umsatz": 7545.88,"punkte": 26,"intensitaet": "Niedrig","note": 2,"fazit": "","wieder": "1"},{"id": "26-021","ring": "SY","ring2": "","name": "3. Symphoniekonzert","genre": "Symphonie","datum": "2026-04-18","kapazitaet": 847,"besucher": 547,"prodkosten": 12844,"marketing": 400,"umsatz": 10517.88,"punkte": 33,"intensitaet": "Mittel","note": 4,"fazit": "","wieder": "4"},{"id": "26-022","ring": "KO","ring2": "","name": "Gut gegen Nordwind","genre": "Komödie","datum": "2026-05-07","kapazitaet": 838,"besucher": 519,"prodkosten": 6624,"marketing": 1340,"umsatz": 11576.55,"punkte": 33,"intensitaet": "Mittel","note": 4,"fazit": "","wieder": "4"},{"id": "26-023","ring": "SR","ring2": "","name": "Eingeschlossene Gesellschaft","genre": "Schauspiel","datum": "2026-05-10","kapazitaet": 635,"besucher": 373,"prodkosten": 10711,"marketing": 1630,"umsatz": 6458.14,"punkte": 25,"intensitaet": "Niedrig","note": 3,"fazit": "","wieder": "3"}];
+/* ================= ZENTRALE SPEICHERUNG (Supabase) =================
+   >>> HIER EINTRAGEN – zwei Werte aus der Anleitung, Schritt 3: <<< */
+const SYNC_URL = "";   /* Projekt-URL, z. B. "https://abcdefgh.supabase.co"  */
+const SYNC_KEY = "";   /* der lange "anon public"-Schlüssel                  */
+const PLAN_ID  = "kts-mediaplaner-2627";
+/* >>> ENDE Zugangsdaten. Solange beide Felder leer sind, speichert das
+   Tool wie bisher nur lokal im Browser. <<< */
+
+const SPEICHER = "kts_mediaplaner_2627_v1";
+const cloudAktiv = () => SYNC_URL !== "" && SYNC_KEY !== "";
+let ladeHinweis = null;   /* "leer" | "defekt" – Warnbanner beim Start */
+let syncVersion = 0;      /* Versionszähler des zuletzt geladenen Server-Stands */
+let syncDirty = false;    /* true = lokale Änderungen noch nicht auf dem Server */
+let syncTimer = null, syncLaeuft = false;
+
+let daten = ladeLokal();
+function frischeDaten(){ return { produktionen: JSON.parse(JSON.stringify(START_PRODUKTIONEN)), schaltungen: [], ergebnisse:{}, budgetGesamt: 80000, stufenBudgets:{A:6000,B:3000,C:1500}, naechsteSchaltungId: 1, saisonAktuell:"2026/27", saisons:{} }; }
+function ladeLokal(){
+  let roh = null;
+  try{ roh = localStorage.getItem(SPEICHER); }catch(e){}
+  if(roh){
+    try{
+      const obj = JSON.parse(roh);
+      if(obj && obj.__cache){ syncVersion = obj.version||0; syncDirty = !!obj.dirty; return obj.daten; }
+      return obj; /* Stand aus einer Vorgänger-Version ohne Cache-Hülle */
+    }catch(e){
+      /* Beschädigten Stand NIE verwerfen: unter Rettungsschlüssel wegsichern */
+      try{ localStorage.setItem(SPEICHER+"_defekt_"+Date.now(), roh); }catch(_){}
+      ladeHinweis = "defekt";
+      return frischeDaten();
+    }
+  }
+  ladeHinweis = "leer";
+  return frischeDaten();
+}
+function migriere(){
+  /* läuft nach jedem Laden – egal ob lokal oder vom Server */
+  if(!daten.stufenBudgets) daten.stufenBudgets = {A:6000, B:3000, C:1500};
+  if(!daten.saisonAktuell) daten.saisonAktuell = "2026/27";
+  if(!daten.saisons) daten.saisons = {};
+  if(!daten.saisons["2025/26"]) daten.saisons["2025/26"] = { produktionen: JSON.parse(JSON.stringify(ARCHIV_2526)) };
+  /* Früher von Hand erfasste Vorsaison-Zeilen ins 25/26-Archiv übernehmen, dann Altfeld entfernen */
+  if(daten.vorsaison && daten.vorsaison.length>0){
+    const vorhandene = new Set(daten.saisons["2025/26"].produktionen.map(x=>(x.name||"").toLowerCase().trim()));
+    daten.vorsaison.forEach(v=>{
+      if(v.name && !vorhandene.has(v.name.toLowerCase().trim())){
+        daten.saisons["2025/26"].produktionen.push({id:"", ring:"", name:v.name, genre:"", datum:"",
+          kapazitaet:+v.kapazitaet||0, besucher:+v.besucher||0, prodkosten:0, marketing:+v.kosten||0,
+          umsatz:+v.umsatz||0, punkte:"", intensitaet:"", note:"", fazit:v.erkenntnis||"", wieder:""});
+      }
+    });
+  }
+  delete daten.vorsaison;
+  if(daten.budgetJahr1===undefined || daten.budgetJahr1===null){
+    daten.budgetJahr1 = +daten.budgetGesamt||80000;  /* bisheriges Budget = Topf des ersten Kalenderjahres */
+    daten.budgetJahr2 = 0;
+  }
+  daten.budgetGesamt = (+daten.budgetJahr1||0) + (+daten.budgetJahr2||0);
+}
+migriere();
+
+function speichern(){
+  if(cloudAktiv()) syncDirty = true;
+  lokalSichern();
+  if(cloudAktiv()){
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushServer, 800);
+    syncStatus("speichert…","gelb");
+  }
+}
+function lokalSichern(){
+  try{
+    /* Vorherigen Stand als interne Rücklage behalten – als reiner Datenstand, damit die
+       Wiederherstellung ihn direkt lesen kann. Nur bei echter Datenänderung fortschreiben,
+       sonst würde die reine Sync-Buchführung die Rücklage mit dem aktuellen Stand überschreiben. */
+    const alt = localStorage.getItem(SPEICHER);
+    const neu = JSON.stringify(daten);
+    if(alt){
+      let altDaten = alt;
+      try{ const o = JSON.parse(alt); altDaten = JSON.stringify(o && o.__cache ? o.daten : o); }catch(_){}
+      if(altDaten !== neu) localStorage.setItem(SPEICHER+"_prev", altDaten);
+    }
+    localStorage.setItem(SPEICHER, JSON.stringify({__cache:true, version:syncVersion, dirty:syncDirty, daten:daten}));
+  }catch(e){}
+}
+function sbFetch(pfad, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({"apikey":SYNC_KEY, "Authorization":"Bearer "+SYNC_KEY, "Content-Type":"application/json"}, opt.headers||{});
+  return fetch(SYNC_URL + "/rest/v1/" + pfad, opt);
+}
+
+async function initCloud(){
+  if(!cloudAktiv()){ syncStatus("nur lokal – kein Server eingetragen","grau"); return; }
+  syncStatus("lade…","gelb");
+  try{
+    const r = await sbFetch("mediaplan?id=eq."+PLAN_ID+"&select=daten,version");
+    if(!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    if(rows.length===0){
+      /* Allererster Start: aktuellen Stand als Ausgangspunkt auf dem Server anlegen */
+      const c = await sbFetch("mediaplan", {method:"POST", headers:{"Prefer":"return=representation"},
+        body: JSON.stringify({id:PLAN_ID, version:1, daten:daten})});
+      if(!c.ok) throw new Error(c.status);
+      syncVersion = 1; syncDirty = false; lokalSichern();
+      syncStatus("synchron ✓","gruen");
+    } else {
+      const srv = rows[0];
+      if(syncDirty && syncVersion === srv.version){
+        syncStatus("sende offene Änderungen…","gelb");
+        await pushServer();
+      } else if(syncDirty && syncVersion !== srv.version){
+        konfliktBanner(srv);
+      } else {
+        daten = srv.daten; syncVersion = srv.version; syncDirty = false; migriere(); lokalSichern();
+        /* Server liefert den gemeinsamen Stand – lokales "keine Daten"-Banner wäre irreführend */
+        ladeHinweis = null;
+        neuZeichnen(); syncStatus("synchron ✓","gruen");
+      }
+    }
+  }catch(e){
+    syncStatus("offline – Änderungen lokal gepuffert","rot");
+  }
+  setInterval(pollServer, 60000);
+}
+
+async function pushServer(){
+  if(!cloudAktiv() || syncLaeuft) return;
+  syncLaeuft = true;
+  try{
+    const neu = syncVersion + 1;
+    const r = await sbFetch("mediaplan?id=eq."+PLAN_ID+"&version=eq."+syncVersion,
+      {method:"PATCH", headers:{"Prefer":"return=representation"},
+       body: JSON.stringify({daten:daten, version:neu, updated_at:new Date().toISOString()})});
+    if(!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    if(rows.length===0){
+      /* Version passte nicht → jemand anderes hat zwischendurch gespeichert */
+      const g = await sbFetch("mediaplan?id=eq."+PLAN_ID+"&select=daten,version");
+      const srvRows = g.ok ? await g.json() : [];
+      if(srvRows.length) konfliktBanner(srvRows[0]);
+      else syncStatus("Fehler beim Speichern","rot");
+    } else {
+      syncVersion = neu; syncDirty = false; lokalSichern();
+      syncStatus("synchron ✓","gruen");
+    }
+  }catch(e){
+    syncStatus("offline – Änderungen lokal gepuffert","rot");
+  }
+  syncLaeuft = false;
+}
+
+async function pollServer(){
+  if(!cloudAktiv() || syncDirty || syncLaeuft) return;
+  try{
+    const r = await sbFetch("mediaplan?id=eq."+PLAN_ID+"&select=daten,version");
+    if(!r.ok) return;
+    const rows = await r.json();
+    if(rows.length && rows[0].version > syncVersion){
+      daten = rows[0].daten; syncVersion = rows[0].version; migriere(); lokalSichern();
+      ladeHinweis = null;
+      neuZeichnen(); syncStatus("aktualisiert – neuer Stand übernommen ✓","gruen");
+    }
+  }catch(e){}
+}
+
+function neuZeichnen(){
+  const dlg = document.getElementById("schaltungDialog");
+  if(dlg && dlg.open) return; /* nicht mitten in einer Eingabe neu zeichnen */
+  zeigeTab(aktuellerTab);
+  const kopf = document.querySelector("header .saison");
+  if(kopf) kopf.textContent = "Saison "+daten.saisonAktuell+" · Marketingbudget " + euro(daten.budgetGesamt);
+}
+function syncStatus(text, farbe){
+  const el = document.getElementById("syncStatus"); if(!el) return;
+  el.textContent = "● " + text;
+  el.style.color = {gruen:"#9fdca7", gelb:"#ffd98e", rot:"#ffb3ad", grau:"#cfd4da"}[farbe] || "#cfd4da";
+}
+function konfliktBanner(srv){
+  syncStatus("Konflikt – bitte entscheiden","rot");
+  window.__konfliktServer = srv;
+  let b = document.getElementById("konfliktBanner");
+  if(b) b.remove();
+  b = document.createElement("div");
+  b.id = "konfliktBanner";
+  b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--rot-hell);border-bottom:3px solid var(--rot);padding:12px 20px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;";
+  b.innerHTML = '<b>⚠ Gleichzeitige Änderung:</b> Jemand anderes hat zwischenzeitlich gespeichert. ' +
+    '<button class="aktion klein" onclick="konfliktServerNehmen()">Dessen Stand übernehmen (meine letzte Änderung verwerfen)</button> ' +
+    '<button class="aktion sekundaer klein" onclick="konfliktMeinsErzwingen()">Meinen Stand durchsetzen (dessen Änderung überschreiben)</button>';
+  document.body.appendChild(b);
+}
+function konfliktServerNehmen(){
+  const srv = window.__konfliktServer; if(!srv) return;
+  daten = srv.daten; syncVersion = srv.version; syncDirty = false; migriere(); lokalSichern();
+  ladeHinweis = null;
+  const b = document.getElementById("konfliktBanner"); if(b) b.remove();
+  const dlg = document.getElementById("schaltungDialog"); if(dlg && dlg.open) dlg.close();
+  zeigeTab(aktuellerTab);
+  syncStatus("synchron ✓","gruen");
+}
+async function konfliktMeinsErzwingen(){
+  const srv = window.__konfliktServer; if(!srv) return;
+  syncVersion = srv.version; /* auf Serverversion aufsetzen und überschreiben */
+  syncDirty = true; lokalSichern();
+  const b = document.getElementById("konfliktBanner"); if(b) b.remove();
+  await pushServer();
+}
+function ruecklageLaden(){
+  let alt = null;
+  try{ alt = localStorage.getItem(SPEICHER+"_prev"); }catch(e){}
+  if(!alt){ alert("Keine interne Rücklage vorhanden."); return; }
+  try{
+    const d = JSON.parse(alt);
+    if(!confirm("Internen Sicherungsstand wiederherstellen?\n"+(d.produktionen?d.produktionen.length:0)+" Produktionen, "+(d.schaltungen?d.schaltungen.length:0)+" Schaltungen.")) return;
+    daten = d; speichern(); ladeHinweis = null; zeigeTab("uebersicht");
+  }catch(e){ alert("Rücklage ist nicht lesbar."); }
+}
+function ladeHinweisHTML(){
+  if(!ladeHinweis) return "";
+  const basis = ladeHinweis==="defekt"
+    ? "<b>Achtung:</b> Der gespeicherte Datenstand war beschädigt und wurde unter einem Rettungsschlüssel gesichert – nichts wurde gelöscht."
+    : "<b>Hinweis:</b> Für diese Datei wurden in diesem Browser keine gespeicherten Daten gefunden. Häufigste Ursache: Es wurde zuvor mit einer anderen Datei-Kopie, an einem anderen Speicherort oder in einem anderen Browser gearbeitet (besonders Safari trennt den Speicher je Datei).";
+  return `<div class="rotbox">${basis}<br>So kommst Du an Deine Daten: alte Datei am alten Ort im gewohnten Browser öffnen → dort „Daten sichern“ → hier „Daten laden“. `
+    +`<div style="margin-top:8px"><button class="aktion sekundaer klein" onclick="ruecklageLaden()">Internen Sicherungsstand prüfen</button> `
+    +`<button class="aktion sekundaer klein" onclick="ladeHinweis=null;zeigeUebersicht()">Hinweis ausblenden – neu starten ist ok</button></div></div>`;
+}
+function datenExport(){
+  const blob = new Blob([JSON.stringify(daten,null,2)],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "KTS_Mediaplaner_Sicherung_"+new Date().toISOString().slice(0,10)+".json";
+  a.click();
+}
+function datenImport(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { try{ daten = JSON.parse(r.result); speichern(); zeigeTab(aktuellerTab); alert("Daten geladen."); }catch(e){ alert("Datei konnte nicht gelesen werden."); } };
+  r.readAsText(f);
+}
+
+/* ================= HILFEN ================= */
+const euro = n => (Math.round(n)).toLocaleString("de-DE") + " €";
+const datumDE = iso => { if(!iso) return "–"; const [j,m,t] = iso.split("-"); return t+"."+m+"."+j; };
+function wochenVor(iso, wochen){
+  const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate() - wochen*7);
+  return d.toISOString().slice(0,10);
+}
+function prodBudget(p){
+  if(p.stufe==="X") return 0;
+  if(p.budgetManuell!==undefined && p.budgetManuell!==null && p.budgetManuell!=="") return +p.budgetManuell||0;
+  return STUFEN[p.stufe] ? stufenBudget(p.stufe) : 0;
+}
+function hatManuellesBudget(p){ return p.budgetManuell!==undefined && p.budgetManuell!==null && p.budgetManuell!==""; }
+function reserveGesamt(){ return daten.budgetGesamt - daten.produktionen.reduce((a,p)=>a+prodBudget(p),0); }
+function kostenFuer(s, prodId){
+  /* Budgetwirksamer Kostenanteil einer Schaltung für eine Produktion:
+     Weiterberechnung (z. B. Volksbühne) = 0 €. Zweite Produktion angegeben = 50/50-Teilung. */
+  if(s.weiterberechnung || s.status==="Entfällt") return 0;
+  const k = +s.kosten||0;
+  if(s.prodId2){
+    if(s.prodId===prodId || s.prodId2===prodId) return k/2;
+    return 0;
+  }
+  return s.prodId===prodId ? k : 0;
+}
+function kostenWirksam(s){ return (s.weiterberechnung || s.status==="Entfällt") ? 0 : (+s.kosten||0); }
+function prodAusgaben(p){ return daten.schaltungen.reduce((a,s)=>a+kostenFuer(s,p.id),0); }
+function ampel(p){
+  const b = prodBudget(p), a = prodAusgaben(p);
+  if(p.stufe==="X") return {klasse:"ampelOK", text:"über Kampagne"};
+  if(a > b) return {klasse:"ampelRot", text:"Budget überzogen"};
+  if(b>0 && a >= b*0.85) return {klasse:"ampelOK", text:"voll verplant (ok)"};
+  return {klasse:"ampelOK", text: euro(b-a)+" frei"};
+}
+
+/* Empfohlener Schaltungsplan je Produktion */
+function empfehlung(p){
+  if(p.stufe==="X") return [];
+  const budget = prodBudget(p);
+  const split = PROFILE[p.profil].split;
+  const k = kanal => Math.round(budget * (split[kanal]||0) / 100);
+  const plan = [];
+  plan.push({wochen:8, kanal:"Presse",       medium:"Lokalpresse / Veranstaltungskalender", was:"Pressemitteilung + Termineintrag (kostenlos)", kosten:0});
+  plan.push({wochen:8, kanal:"Newsletter",   medium:"KTS-Newsletter", was:"Ankündigung mit VVK-Link (kostenlos)", kosten:0});
+  if(k("Social Media")>0) plan.push({wochen:6, kanal:"Social Media", medium:PROFILE[p.profil].plattform, was:"Kampagnenstart: Bekanntmachen (Video/Bilder). "+PROFILE[p.profil].tipp, kosten:Math.floor(k("Social Media")*0.5)});
+  if(k("Out of Home")>0)  plan.push({wochen:6, kanal:"Out of Home",  medium:"Plakatierung Singen + Umland", was:"Plakate hängen bis Veranstaltungstag", kosten:k("Out of Home")});
+  if(k("Kooperation")>0)  plan.push({wochen:5, kanal:"Kooperation",  medium:p.profil==="familie"?"Schulen, Kitas, Vereine":"Partner, Buchhandel, Musikschulen, Gastronomie", was:"Flyer/Aktionen über Partner verteilen", kosten:k("Kooperation")});
+  if(k("Print")>0)        plan.push({wochen:4, kanal:"Print",        medium:"Tageszeitung / Amtsblatt", was:"Anzeige mit klarem Ticket-Hinweis (nicht nur Bild!)", kosten:Math.floor(k("Print")*0.6)});
+  if(k("Radio")>0)        plan.push({wochen:4, kanal:"Radio",        medium:"Regionalradio", was:"Spot nur bei breitem Publikum – sonst streichen", kosten:k("Radio")});
+  if(k("Social Media")>0) plan.push({wochen:2, kanal:"Social Media", medium:PROFILE[p.profil].plattform, was:"Verkaufs-Phase: „Jetzt Tickets sichern“ an Interessierte (gleiche Plattform-Gewichtung)", kosten:Math.floor(k("Social Media")*0.5)});
+  if(k("Print")>0)        plan.push({wochen:2, kanal:"Print",        medium:"Tageszeitung / Kalender", was:"Erinnerungs-Anzeige kurz vor dem Termin", kosten:Math.floor(k("Print")*0.4)});
+  plan.push({wochen:1, kanal:"Newsletter",   medium:"KTS-Newsletter", was:"Last Call – NUR wenn Verkauf hinterherhinkt", kosten:0});
+  return plan.map(e => Object.assign({datum: wochenVor(p.datum, e.wochen)}, e));
+}
+function empfehlungUebernehmen(prodId){
+  const p = daten.produktionen.find(x=>x.id===prodId);
+  if(!p) return;
+  if(daten.schaltungen.some(s=>s.prodId===prodId)){
+    if(!confirm("Für diese Produktion gibt es schon Schaltungen. Empfehlung trotzdem zusätzlich übernehmen?")) return;
+  }
+  empfehlung(p).forEach(e=>{
+    daten.schaltungen.push({sid:daten.naechsteSchaltungId++, prodId:p.id, kanal:e.kanal, medium:e.medium,
+      beschreibung:e.was, start:e.datum, ende:p.datum, kosten:e.kosten, status:"Geplant", wer:"", vorschlag:true});
+  });
+  speichern(); zeigeProduktion(prodId);
+}
+/* Erkennt auch Vorschlags-Posten aus älteren Tool-Versionen (ohne Markierung) an ihren generierten Texten */
+function istVorschlagsPosten(s){
+  if(s.vorschlag) return true;
+  const texte = ["Kampagnenstart: Bekanntmachen","Pressemitteilung + Termineintrag","Ankündigung mit VVK-Link",
+    "Plakate hängen bis Veranstaltungstag","Flyer/Aktionen über Partner","Anzeige mit klarem Ticket-Hinweis",
+    "Spot nur bei breitem Publikum","Verkaufs-Phase: „Jetzt Tickets sichern","Erinnerungs-Anzeige kurz vor dem Termin",
+    "Last Call – NUR wenn Verkauf"];
+  return texte.some(t=>(s.beschreibung||"").startsWith(t));
+}
+function vorschlagZurueck(prodId){
+  const betroffen = daten.schaltungen.filter(s=>s.prodId===prodId && istVorschlagsPosten(s) && s.status==="Geplant");
+  const behalten = daten.schaltungen.filter(s=>s.prodId===prodId && istVorschlagsPosten(s) && s.status!=="Geplant").length;
+  if(betroffen.length===0){ alert("Nichts zurückzunehmen: Es gibt keine geplanten Posten aus einem übernommenen Vorschlag."); return; }
+  if(!confirm("Vorschlag zurücknehmen?\n"+betroffen.length+" geplante Posten aus dem Vorschlag werden gelöscht."
+    +(behalten>0?"\n"+behalten+" bereits gebuchte/erledigte Posten bleiben erhalten.":"")
+    +"\nSelbst angelegte Schaltungen sind nicht betroffen.")) return;
+  const ids = new Set(betroffen.map(s=>s.sid));
+  daten.schaltungen = daten.schaltungen.filter(s=>!ids.has(s.sid));
+  speichern(); zeigeProduktion(prodId);
+}
+
+/* ================= ANSICHTEN ================= */
+let aktuellerTab = "uebersicht";
+let saisonWahl = null;
+let vglWahl = null;
+function zeigeTab(tab){
+  aktuellerTab = tab;
+  document.querySelectorAll("#hauptnav button").forEach(b=>b.classList.toggle("aktiv", b.dataset.tab===tab));
+  ({uebersicht:zeigeUebersicht, produktionen:zeigeProduktionen, schaltungen:zeigeSchaltungen,
+    projektplan:zeigeProjektplan, auswertung:zeigeAuswertung, saisons:zeigeSaisons, spielregeln:zeigeSpielregeln})[tab]();
+  window.scrollTo(0,0);
+}
+
+function zeigeUebersicht(){
+  const budgetGesamt = daten.budgetGesamt;
+  const verplant = daten.produktionen.reduce((a,p)=>a+prodBudget(p),0);
+  const ausgegeben = daten.schaltungen.reduce((a,s)=>a+kostenWirksam(s),0);
+  const gebucht = daten.schaltungen.filter(s=>s.status!=="Geplant").reduce((a,s)=>a+kostenWirksam(s),0);
+  const reserve = budgetGesamt - verplant;
+  const heute = new Date().toISOString().slice(0,10);
+  const bald = daten.produktionen.filter(p=>p.datum>=heute && p.stufe!=="X").sort((a,b)=>a.datum.localeCompare(b.datum)).slice(0,6);
+  const kanalSummen = {};
+  daten.schaltungen.forEach(s=>{ kanalSummen[s.kanal]=(kanalSummen[s.kanal]||0)+kostenWirksam(s); });
+  const maxK = Math.max(1,...Object.values(kanalSummen));
+
+  document.getElementById("inhalt").innerHTML = `
+    <h2>Saison-Übersicht</h2>
+    ${ladeHinweisHTML()}
+    <div class="karten">
+      <div class="karte"><div class="wert"><input type="number" value="${daten.budgetJahr1||0}" step="1000" min="0"
+        style="width:110px;font-size:20px;font-weight:700;border:1px dashed var(--rand);padding:2px 6px;"
+        onchange="budgetJahrAendern(1, this.value)"> €</div><div class="label">Budget ${saisonJahre()[0]} (änderbar)</div></div>
+      <div class="karte"><div class="wert"><input type="number" value="${daten.budgetJahr2||0}" step="1000" min="0"
+        style="width:110px;font-size:20px;font-weight:700;border:1px dashed var(--rand);padding:2px 6px;"
+        onchange="budgetJahrAendern(2, this.value)"> €</div><div class="label">Budget ${saisonJahre()[1]} (änderbar)</div></div>
+      <div class="karte"><div class="wert">${euro(budgetGesamt)}</div><div class="label">Marketingbudget gesamt (Summe beider Jahre)</div></div>
+      <div class="karte"><div class="wert">${euro(verplant)}</div><div class="label">Produktionen zugeteilt (Stufen A/B/C)</div></div>
+      <div class="karte" style="${reserve<0?"border-color:var(--rot);background:var(--rot-hell)":""}"><div class="wert" style="${reserve<0?"color:var(--rot)":""}">${euro(reserve)}</div><div class="label">${reserve<0?"Steuerungsreserve ÜBERZOGEN – zurücknehmen oder anderswo sparen!":"Steuerungsreserve (für Nachsteuern)"}</div></div>
+      <div class="karte"><div class="wert">${euro(ausgegeben)}</div><div class="label">In Schaltungen eingeplant</div></div>
+      <div class="karte"><div class="wert">${euro(gebucht)}</div><div class="label">Davon gebucht/erledigt</div></div>
+    </div>
+    ${(function(){
+      const [J1,J2] = saisonJahre();
+      const stat = jahr => {
+        const liste = daten.schaltungen.filter(s=>s.start && +s.start.slice(0,4)===jahr);
+        return { ein: liste.reduce((a,s)=>a+kostenWirksam(s),0),
+                 fix: liste.filter(s=>s.status!=="Geplant").reduce((a,s)=>a+kostenWirksam(s),0) };
+      };
+      const s1 = stat(J1), s2 = stat(J2);
+      const sonst = daten.schaltungen.filter(s=>!s.start || (+s.start.slice(0,4)!==J1 && +s.start.slice(0,4)!==J2))
+        .reduce((a,s)=>a+kostenWirksam(s),0);
+      const zeile = (jahr, budget, st) => {
+        const rest = budget - st.ein;
+        return `<tr><td><b>${jahr}</b></td><td>${euro(budget)}</td><td>${euro(st.ein)}</td><td>${euro(st.fix)}</td>
+          <td><span class="pille ${rest<0?"ampelRot":rest<budget*0.1?"ampelWarn":"ampelOK"}">${rest<0?euro(-rest)+" ÜBERBUCHT!":euro(rest)+" frei"}</span></td></tr>`;
+      };
+      return `<h3>Buchungen nach Kalenderjahr</h3>
+      <table><tr><th>Jahr</th><th>Budget</th><th>Eingeplant (Schaltungen)</th><th>Davon gebucht/erledigt</th><th>Rest im Jahr</th></tr>
+      ${zeile(J1, +daten.budgetJahr1||0, s1)}
+      ${zeile(J2, +daten.budgetJahr2||0, s2)}
+      </table>
+      ${sonst>0?`<div class="warnbox">${euro(sonst)} in Schaltungen ohne Startdatum oder außerhalb ${J1}/${J2} – bitte Startdatum ergänzen, sonst fehlen sie in der Jahreszuordnung.</div>`:""}
+      <p class="fussnote">Zuordnung über das Startdatum der Schaltung. Rot = in diesem Kalenderjahr ist mehr eingeplant, als der Jahres-Topf hergibt – Maßnahmen ins andere Jahr verschieben, kürzen oder den Topf anpassen.</p>`;
+    })()}
+    <h3>Budgetstufen (hier änderbar)</h3>
+    <div class="karten">
+      ${["A","B","C"].map(k=>`<div class="karte"><div class="wert"><input type="number" step="100" min="0" value="${stufenBudget(k)}"
+        style="width:100px;font-size:20px;font-weight:700;border:1px dashed var(--rand);padding:2px 6px;"
+        onchange="stufenBudgetAendern('${k}', this.value)"> €</div>
+        <div class="label">${STUFEN[k].name} · ${daten.produktionen.filter(p=>p.stufe===k).length} Produktionen</div></div>`).join("")}
+    </div>
+    <div class="hinweis"><b>So funktioniert das Tool:</b> Jede Produktion hat eine Stufe (aktuell A = ${euro(stufenBudget("A"))}, B = ${euro(stufenBudget("B"))}, C = ${euro(stufenBudget("C"))}) – das Budget lässt sich je Veranstaltung auch individuell übersteuern; jede Differenz fließt automatisch in die Steuerungsreserve. Unter <b>Produktionen</b> anklicken, Empfehlung ansehen, mit einem Klick übernehmen, dann unter <b>Schaltungen</b> Stück für Stück buchen und abhaken.</div>
+    <h3>Nächste Veranstaltungen</h3>
+    <table><tr><th>Datum</th><th>Veranstaltung</th><th>Stufe</th><th>Budget-Stand</th><th>Schaltungen</th></tr>
+    ${bald.map(p=>{const a=ampel(p);const n=daten.schaltungen.filter(s=>s.prodId===p.id).length;
+      return `<tr class="klickbar" onclick="zeigeProduktion('${p.id}')"><td>${datumDE(p.datum)}</td><td><b>${p.name}</b></td>
+      <td><span class="pille p${p.stufe==="X"?"C":p.stufe}">${p.stufe}</span></td>
+      <td><span class="pille ${a.klasse}">${a.text}</span></td><td>${n===0?'<span class="pille ampelWarn">noch keine!</span>':n}</td></tr>`;}).join("")}
+    </table>
+    <h3>Bisher eingeplant nach Kanal</h3>
+    ${Object.keys(kanalSummen).length===0?'<p class="fussnote">Noch keine Schaltungen angelegt.</p>':
+      Object.entries(kanalSummen).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+      <div class="balkenzeile"><div class="bname">${k}</div><div class="balken"><div style="width:${Math.round(v/maxK*100)}%"></div></div><div class="bwert">${euro(v)}</div></div>`).join("")}
+  `;
+}
+
+function zeigeProduktionen(){
+  const zeilen = daten.produktionen.map(p=>{
+    const a = ampel(p);
+    const n = daten.schaltungen.filter(s=>s.prodId===p.id).length;
+    return `<tr class="klickbar" onclick="zeigeProduktion('${p.id}')">
+      <td>${p.id}</td><td><b>${p.name}</b><div class="fussnote">${p.genre} · ${p.ring}</div></td>
+      <td>${datumDE(p.datum)}</td>
+      <td><span class="pille p${p.stufe==="X"?"C":p.stufe}">${STUFEN[p.stufe].name}</span></td>
+      <td>${p.stufe==="X"?"–":euro(prodBudget(p))}${hatManuellesBudget(p)?' <span class="pille pB">indiv.</span>':""}</td>
+      <td><span class="pille ${a.klasse}">${a.text}</span></td>
+      <td>${n===0 && p.stufe!=="X"?'<span class="pille ampelWarn">planen!</span>':n||"–"}</td></tr>`;
+  }).join("");
+  document.getElementById("inhalt").innerHTML = `
+    <h2>Alle Produktionen – Saison ${daten.saisonAktuell}</h2>
+    <div class="leiste"><button class="aktion sekundaer" onclick="produktionDialogOeffnen()">+ Produktion anlegen</button></div>
+    <p class="fussnote">Zeile anklicken für Details und die fertige Schaltungs-Empfehlung. Stufe A = ${euro(stufenBudget("A"))}, B = ${euro(stufenBudget("B"))}, C = ${euro(stufenBudget("C"))} (änderbar auf der Übersicht).</p>
+    <table><tr><th>ID</th><th>Veranstaltung</th><th>Termin</th><th>Stufe</th><th>Budget</th><th>Stand</th><th>Schaltungen</th></tr>${zeilen}</table>`;
+}
+
+function zeigeProduktion(id){
+  const p = daten.produktionen.find(x=>x.id===id); if(!p) return;
+  const budget = prodBudget(p), ausg = prodAusgaben(p), a = ampel(p);
+  const emp = empfehlung(p);
+  const meine = daten.schaltungen.filter(s=>s.prodId===id || s.prodId2===id).sort((x,y)=>(x.start||"").localeCompare(y.start||""));
+  const split = PROFILE[p.profil].split;
+  document.getElementById("inhalt").innerHTML = `
+    <span class="zurueck" onclick="zeigeTab('produktionen')">← zurück zur Liste</span>
+    <div class="detailkopf">
+      <div><h2 style="margin-bottom:2px">${p.name}</h2>
+      <div class="fussnote">${p.id} · ${p.genre} · Ring ${p.ring} · ${datumDE(p.datum)} · Profil: ${PROFILE[p.profil].name}</div></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;">
+        <div>
+          <label class="fussnote">Stufe:</label><br>
+          <select onchange="stufeAendern('${p.id}', this.value)">
+            ${Object.entries(STUFEN).map(([k,s])=>`<option value="${k}" ${p.stufe===k?"selected":""}>${s.name} (${euro(stufenBudget(k))})</option>`).join("")}
+          </select>
+        </div>
+        ${p.stufe==="X"?"":`<div>
+          <label class="fussnote">Budget individuell (leer = Stufenwert):</label><br>
+          <input type="number" step="100" min="0" style="width:120px" value="${hatManuellesBudget(p)?p.budgetManuell:""}"
+            placeholder="${stufenBudget(p.stufe)}" onchange="budgetVAAendern('${p.id}', this.value)"> €
+        </div>
+        <div>
+          <label class="fussnote">Zielgruppen-Profil:</label><br>
+          <select onchange="profilAendern('${p.id}', this.value)">
+            ${Object.entries(PROFILE).map(([k,pr])=>`<option value="${k}" ${p.profil===k?"selected":""}>${pr.name}</option>`).join("")}
+          </select>
+        </div>`}
+      </div>
+    </div>
+    ${(function(){
+      if(!hatManuellesBudget(p)) return "";
+      const stufenwert = stufenBudget(p.stufe), diff = prodBudget(p) - stufenwert, res = reserveGesamt();
+      let text;
+      if(diff < 0){
+        text = `Budget individuell auf <b>${euro(prodBudget(p))}</b> gesenkt (Stufenwert: ${euro(stufenwert)}). Die frei gewordenen <b>${euro(-diff)}</b> sind in die Steuerungsreserve zurückgeflossen (Reserve jetzt: ${euro(res)}).`;
+      } else if(diff > 0){
+        text = `Budget individuell auf <b>${euro(prodBudget(p))}</b> erhöht (Stufenwert: ${euro(stufenwert)}). Das Mehrbudget von <b>${euro(diff)}</b> wird aus der Steuerungsreserve gezogen (Reserve jetzt: ${euro(res)}).`;
+      } else {
+        text = `Budget individuell auf <b>${euro(prodBudget(p))}</b> gesetzt – entspricht dem Stufenwert.`;
+      }
+      text += " Die Kanalverteilung unten rechnet bereits mit dem neuen Betrag. Feld leeren = zurück zum Stufenwert.";
+      let box = `<div class="warnbox">${text}</div>`;
+      if(res < 0){
+        box += `<div class="rotbox">⚠ Steuerungsreserve aufgebraucht – das Gesamtbudget ist um <b>${euro(-res)}</b> überzogen! Entweder diese Erhöhung zurücknehmen oder bei einer anderen Veranstaltung sparen, bis die Reserve wieder im Plus ist.</div>`;
+      }
+      return box;
+    })()}
+    ${p.notiz?`<div class="hinweis">${p.notiz}</div>`:""}
+    <div class="karten">
+      <div class="karte"><div class="wert">${euro(budget)}</div><div class="label">${hatManuellesBudget(p)?"Budget (individuell angepasst)":"Budget (Stufe "+p.stufe+")"}</div></div>
+      <div class="karte"><div class="wert">${euro(ausg)}</div><div class="label">Eingeplant</div></div>
+      <div class="karte"><div class="wert"><span class="pille ${a.klasse}" style="font-size:16px">${a.text}</span></div><div class="label">Stand</div></div>
+      <div class="karte"><div class="wert" style="${reserveGesamt()<0?"color:var(--rot)":""}">${euro(reserveGesamt())}</div><div class="label">${reserveGesamt()<0?"Steuerungsreserve ÜBERZOGEN":"Steuerungsreserve gesamt"}</div></div>
+    </div>
+    ${p.stufe==="X"?"":`
+    <h3>Budget-Verteilung (Empfehlung für Profil „${PROFILE[p.profil].name}")</h3>
+    <div class="hinweis">Social-Media-Gewichtung für dieses Profil: <b>${PROFILE[p.profil].plattform}</b><br>${PROFILE[p.profil].tipp}</div>
+    ${Object.entries(split).filter(([k,v])=>v>0).map(([k,v])=>`
+      <div class="balkenzeile"><div class="bname">${k}</div><div class="balken"><div style="width:${v}%"></div></div><div class="bwert">${v} % · ${euro(budget*v/100)}</div></div>`).join("")}
+    <h3>Fertiger Schaltungs-Vorschlag</h3>
+    <table><tr><th>ab wann</th><th>Kanal</th><th>Medium</th><th>Was tun</th><th>Kosten</th></tr>
+      ${emp.map(e=>`<tr><td>${datumDE(e.datum)}<div class="fussnote">${e.wochen} Wo. vorher</div></td><td>${e.kanal}</td><td>${e.medium}</td><td>${e.was}</td><td>${e.kosten?euro(e.kosten):"kostenlos"}</td></tr>`).join("")}
+    </table>
+    <div style="margin:12px 0"><button class="aktion" onclick="empfehlungUebernehmen('${p.id}')">✓ Vorschlag als Schaltungen übernehmen</button>
+    ${daten.schaltungen.some(s=>s.prodId===p.id && istVorschlagsPosten(s))?`<button class="aktion sekundaer" style="margin-left:8px" onclick="vorschlagZurueck('${p.id}')">↩ Vorschlag zurücknehmen</button>`:""}
+    <span class="fussnote"> Danach unter „Schaltungen" anpassen, buchen, abhaken.</span></div>`}
+    <h3>Angelegte Schaltungen (${meine.length})</h3>
+    ${meine.length===0?'<p class="fussnote">Noch keine. Vorschlag übernehmen oder unten neu anlegen.</p>':`
+    <table><tr><th>Start</th><th>Kanal</th><th>Medium</th><th>Status</th><th>Kosten</th></tr>
+    ${meine.map(s=>`<tr class="klickbar" onclick="schaltungDialogOeffnen(${s.sid})"><td>${datumDE(s.start)}</td><td>${s.kanal}</td><td>${s.medium||""}<div class="fussnote">${s.beschreibung||""}</div></td>
+      <td><span class="pille s${s.status}">${s.status}</span></td><td>${euro(+s.kosten||0)}${s.weiterberechnung?'<div><span class="pille ampelOK">⇄ weiterberechnet, 0 € wirksam</span></div>':""}${s.prodId2?`<div class="fussnote">geteilt – Anteil hier: ${euro(kostenFuer(s,id))}</div>`:""}</td></tr>`).join("")}</table>`}
+    <div style="margin-top:10px"><button class="aktion sekundaer" onclick="schaltungDialogOeffnen(null,'${p.id}')">+ Schaltung anlegen</button></div>
+  `;
+}
+function stufenBudgetAendern(k, wert){
+  const neu = Math.max(0, +wert||0);
+  const alt = stufenBudget(k);
+  if(neu===alt){ zeigeUebersicht(); return; }
+  daten.stufenBudgets[k] = neu;
+  /* Produktionen dieser Stufe ohne individuelle Korrektur: geplante Schaltungen anteilig anpassen? */
+  const betroffen = daten.produktionen.filter(p=>p.stufe===k && !hatManuellesBudget(p));
+  const mitGeplant = betroffen.filter(p=>daten.schaltungen.some(s=>s.prodId===p.id && s.status==="Geplant" && (+s.kosten||0)>0));
+  if(mitGeplant.length>0 && confirm("Stufe "+k+": "+euro(alt)+" → "+euro(neu)+".\n"+mitGeplant.length+" Produktion(en) dieser Stufe haben geplante Schaltungen. Diese anteilig ans neue Budget anpassen?\nGebuchtes und Erledigtes bleibt unverändert. Individuell übersteuerte Produktionen sind nicht betroffen.")){
+    mitGeplant.forEach(p=>skaliereStill(p, alt, neu));
+  }
+  speichern(); zeigeUebersicht();
+}
+function saisonJahre(){
+  const m = (daten.saisonAktuell||"").match(/^(\d{4})/);
+  const j1 = m ? +m[1] : new Date().getFullYear();
+  return [j1, j1+1];
+}
+function budgetJahrAendern(teil, wert){
+  daten["budgetJahr"+teil] = Math.max(0, +wert||0);
+  daten.budgetGesamt = (+daten.budgetJahr1||0) + (+daten.budgetJahr2||0);
+  speichern(); zeigeUebersicht();
+  const kopf = document.querySelector("header .saison");
+  if(kopf) kopf.textContent = "Saison "+daten.saisonAktuell+" · Marketingbudget " + euro(daten.budgetGesamt);
+}
+function budgetAendern(wert){ budgetJahrAendern(1, wert); } /* Kompatibilität */
+function skaliereStill(p, alt, neu){
+  /* Kern: geplante Schaltungen anteilig ans neue Budget anpassen. Gebuchtes/Erledigtes bleibt. */
+  const meine = daten.schaltungen.filter(s=>s.prodId===p.id);
+  const geplante = meine.filter(s=>s.status==="Geplant" && (+s.kosten||0)>0);
+  if(geplante.length===0) return;
+  const gebucht = meine.filter(s=>s.status!=="Geplant").reduce((a,s)=>a+(+s.kosten||0),0);
+  const geplantSumme = geplante.reduce((a,s)=>a+(+s.kosten||0),0);
+  const ziel = Math.max(0, neu - gebucht);
+  const faktor = ziel / geplantSumme;
+  geplante.forEach(s=>{ s.kosten = Math.round((+s.kosten||0)*faktor/10)*10; });
+}
+function geplantesSkalieren(p, alt, neu){
+  if(alt===neu) return;
+  const geplante = daten.schaltungen.filter(s=>s.prodId===p.id && s.status==="Geplant" && (+s.kosten||0)>0);
+  if(geplante.length===0) return;
+  const geplantSumme = geplante.reduce((a,s)=>a+(+s.kosten||0),0);
+  const gebucht = daten.schaltungen.filter(s=>s.prodId===p.id && s.status!=="Geplant").reduce((a,s)=>a+(+s.kosten||0),0);
+  const ziel = Math.max(0, neu - gebucht);
+  if(!confirm("Budget geändert: "+euro(alt)+" → "+euro(neu)+".\nGeplante Schaltungen ("+euro(geplantSumme)+") anteilig auf "+euro(ziel)+" anpassen?\nGebuchtes und Erledigtes bleibt unverändert.")) return;
+  skaliereStill(p, alt, neu);
+}
+function profilAendern(id, profil){
+  const p = daten.produktionen.find(x=>x.id===id); if(!p || !PROFILE[profil]) return;
+  p.profil = profil;
+  if(daten.schaltungen.some(s=>s.prodId===id)){
+    alert("Profil geändert. Hinweis: Bereits angelegte Schaltungen behalten ihre alte Kanalverteilung – bei Bedarf löschen und den neuen Vorschlag übernehmen.");
+  }
+  speichern(); zeigeProduktion(id);
+}
+function stufeAendern(id, stufe){
+  const p = daten.produktionen.find(x=>x.id===id); if(!p) return;
+  const alt = prodBudget(p);
+  p.stufe = stufe;
+  p.budgetManuell = null; /* Stufenwechsel setzt individuelle Korrektur zurück */
+  geplantesSkalieren(p, alt, prodBudget(p));
+  speichern(); zeigeProduktion(id);
+}
+function budgetVAAendern(id, wert){
+  const p = daten.produktionen.find(x=>x.id===id); if(!p) return;
+  const alt = prodBudget(p);
+  p.budgetManuell = (wert==="" ? null : Math.max(0, +wert||0));
+  geplantesSkalieren(p, alt, prodBudget(p));
+  speichern();
+  const res = reserveGesamt();
+  if(prodBudget(p) > alt && res < 0){
+    alert("Achtung: Die Steuerungsreserve ist damit aufgebraucht.\nDas Gesamtbudget ist um "+euro(-res)+" überzogen.\nErhöhung zurücknehmen oder bei einer anderen Veranstaltung sparen.");
+  }
+  zeigeProduktion(id);
+}
+
+function zeigeSchaltungen(filterStatus, filterProd){
+  const selStatus = filterStatus||"", selProd = filterProd||"";
+  let liste = daten.schaltungen.slice().sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+  if(selStatus) liste = liste.filter(s=>s.status===selStatus);
+  if(selProd) liste = liste.filter(s=>s.prodId===selProd);
+  const heute = new Date().toISOString().slice(0,10);
+  document.getElementById("inhalt").innerHTML = `
+    <h2>Schaltungen – die tägliche Arbeitsliste</h2>
+    <div class="leiste">
+      <button class="aktion" onclick="schaltungDialogOeffnen(null)">+ Neue Schaltung</button>
+      <select onchange="zeigeSchaltungen(this.value, '${selProd}')">
+        <option value="">Alle Status</option>
+        ${["Geplant","Gebucht","Erledigt"].map(s=>`<option ${selStatus===s?"selected":""}>${s}</option>`).join("")}
+      </select>
+      <select onchange="zeigeSchaltungen('${selStatus}', this.value)">
+        <option value="">Alle Produktionen</option>
+        ${daten.produktionen.filter(p=>p.stufe!=="X").map(p=>`<option value="${p.id}" ${selProd===p.id?"selected":""}>${p.id} ${p.name}</option>`).join("")}
+      </select>
+      <span class="fussnote">Zeile anklicken zum Bearbeiten. Erledigtes auf „Erledigt" stellen.</span>
+    </div>
+    ${liste.length===0?'<p class="fussnote">Keine Schaltungen gefunden. Am schnellsten: Produktion öffnen und den fertigen Vorschlag übernehmen.</p>':`
+    <table><tr><th>Start</th><th>Produktion</th><th>Kanal</th><th>Medium / Beschreibung</th><th>Status</th><th>Kosten</th><th>Wer</th></tr>
+    ${liste.map(s=>{
+      const p = daten.produktionen.find(x=>x.id===s.prodId);
+      const ueberfaellig = s.status==="Geplant" && s.start && s.start < heute;
+      return `<tr class="klickbar" onclick="schaltungDialogOeffnen(${s.sid})">
+        <td>${datumDE(s.start)}${ueberfaellig?'<div><span class="pille ampelRot">überfällig</span></div>':""}</td>
+        <td>${p?p.name:s.prodId}</td><td>${s.kanal}</td>
+        <td>${s.medium||""}<div class="fussnote">${s.beschreibung||""}</div></td>
+        <td><span class="pille s${s.status}">${s.status}</span></td>
+        <td>${euro(+s.kosten||0)}${s.weiterberechnung?'<div><span class="pille ampelOK">⇄ weiterberechnet</span></div>':""}${s.prodId2?`<div class="fussnote">50/50 mit ${(daten.produktionen.find(x=>x.id===s.prodId2)||{}).name||s.prodId2}</div>`:""}</td><td>${s.wer||""}</td></tr>`;}).join("")}</table>`}
+  `;
+}
+
+function schaltungDialogOeffnen(sid, prodVorwahl, startVorwahl){
+  const d = document.getElementById("schaltungDialog");
+  const sel = document.getElementById("sdProd");
+  sel.innerHTML = daten.produktionen.filter(p=>p.stufe!=="X").map(p=>`<option value="${p.id}">${p.id} – ${p.name}</option>`).join("");
+  const sel2 = document.getElementById("sdProd2");
+  sel2.innerHTML = '<option value="">– keine –</option>' + daten.produktionen.filter(p=>p.stufe!=="X").map(p=>`<option value="${p.id}">${p.id} – ${p.name}</option>`).join("");
+  if(sid!==null && sid!==undefined){
+    const s = daten.schaltungen.find(x=>x.sid===sid); if(!s) return;
+    document.getElementById("sdTitel").textContent = "Schaltung bearbeiten";
+    document.getElementById("sdId").value = sid;
+    sel.value = s.prodId;
+    document.getElementById("sdKanal").value = s.kanal;
+    document.getElementById("sdStatus").value = s.status;
+    document.getElementById("sdMedium").value = s.medium||"";
+    document.getElementById("sdBeschreibung").value = s.beschreibung||"";
+    document.getElementById("sdStart").value = s.start||"";
+    document.getElementById("sdEnde").value = s.ende||"";
+    document.getElementById("sdKosten").value = s.kosten||0;
+    document.getElementById("sdWer").value = s.wer||"";
+    document.getElementById("sdProd2").value = s.prodId2||"";
+    document.getElementById("sdWeiter").checked = !!s.weiterberechnung;
+    document.getElementById("sdLoeschen").style.display = "";
+  }else{
+    document.getElementById("sdTitel").textContent = "Neue Schaltung";
+    document.getElementById("sdId").value = "";
+    if(prodVorwahl) sel.value = prodVorwahl;
+    document.getElementById("sdKanal").value = "Social Media";
+    document.getElementById("sdStatus").value = "Geplant";
+    ["sdMedium","sdBeschreibung","sdStart","sdEnde","sdWer"].forEach(i=>document.getElementById(i).value="");
+    if(startVorwahl) document.getElementById("sdStart").value = startVorwahl;
+    document.getElementById("sdKosten").value = 0;
+    document.getElementById("sdProd2").value = "";
+    document.getElementById("sdWeiter").checked = false;
+    document.getElementById("sdLoeschen").style.display = "none";
+  }
+  d.showModal();
+}
+function schaltungSpeichern(){
+  const idRoh = document.getElementById("sdId").value;
+  const werte = {
+    prodId: document.getElementById("sdProd").value,
+    kanal: document.getElementById("sdKanal").value,
+    status: document.getElementById("sdStatus").value,
+    medium: document.getElementById("sdMedium").value,
+    beschreibung: document.getElementById("sdBeschreibung").value,
+    start: document.getElementById("sdStart").value,
+    ende: document.getElementById("sdEnde").value,
+    kosten: +document.getElementById("sdKosten").value||0,
+    wer: document.getElementById("sdWer").value,
+    prodId2: document.getElementById("sdProd2").value,
+    weiterberechnung: document.getElementById("sdWeiter").checked
+  };
+  if(werte.prodId2 === werte.prodId) werte.prodId2 = "";
+  if(idRoh){
+    const s = daten.schaltungen.find(x=>x.sid===+idRoh);
+    Object.assign(s, werte);
+  }else{
+    daten.schaltungen.push(Object.assign({sid:daten.naechsteSchaltungId++}, werte));
+  }
+  speichern();
+  document.getElementById("schaltungDialog").close();
+  zeigeTab(aktuellerTab);
+}
+function schaltungLoeschen(){
+  const idRoh = document.getElementById("sdId").value; if(!idRoh) return;
+  if(!confirm("Diese Schaltung wirklich löschen?")) return;
+  daten.schaltungen = daten.schaltungen.filter(x=>x.sid!==+idRoh);
+  speichern();
+  document.getElementById("schaltungDialog").close();
+  zeigeTab(aktuellerTab);
+}
+
+/* ================= PROJEKTPLAN (Liste + Kalender + Tagesansicht) ================= */
+let kalMonat = null;
+let planAnsicht = "liste";   /* "liste" | "kalender" | "tag" */
+let planTag = null;          /* gewählter Tag in der Tagesansicht */
+
+function tagLabel(iso){
+  const heute = new Date().toISOString().slice(0,10);
+  const morgen = wochenVor(heute, -1/7);
+  const d = new Date(iso+"T12:00:00");
+  const basis = d.toLocaleDateString("de-DE",{weekday:"long", day:"2-digit", month:"2-digit", year:"numeric"});
+  if(iso===heute) return "HEUTE · "+basis;
+  if(iso===morgen) return "Morgen · "+basis;
+  return basis;
+}
+function aufgabeHaken(sid){
+  const s = daten.schaltungen.find(x=>x.sid===sid); if(!s) return;
+  s.status = (s.status==="Erledigt") ? "Geplant" : "Erledigt";
+  speichern(); zeigeTab(aktuellerTab);
+}
+function aufgabeEntfaellt(sid){
+  const s = daten.schaltungen.find(x=>x.sid===sid); if(!s) return;
+  s.status = (s.status==="Entfällt") ? "Geplant" : "Entfällt";
+  speichern(); zeigeTab(aktuellerTab);
+}
+function planAufgabenZeile(s, mitDatum, typ){
+  const p = daten.produktionen.find(x=>x.id===s.prodId);
+  const p2 = s.prodId2 ? daten.produktionen.find(x=>x.id===s.prodId2) : null;
+  const typZelle = typ===undefined ? "" :
+    typ==="start" ? '<td><span class="pille sGeplant">Starten</span></td>' :
+    typ==="ende"  ? '<td><span class="pille sGebucht">Beenden / prüfen</span></td>' :
+                    '<td><span class="pille ampelOK">Läuft – im Blick behalten</span></td>';
+  /* Ampel: grün = abgehakt, grau = entfällt, gelb = fällig/1 Tag drüber, rot = 2+ Tage überfällig */
+  const heute = new Date().toISOString().slice(0,10);
+  const faellig = (typ==="ende" ? s.ende : s.start) || "";
+  let zk = "";
+  if(s.status==="Erledigt") zk = "zErl";
+  else if(s.status==="Entfällt") zk = "zEntf";
+  else if(faellig && faellig<=heute){
+    const tageDrueber = Math.round((new Date(heute+"T12:00:00") - new Date(faellig+"T12:00:00"))/86400000);
+    zk = tageDrueber>=2 ? "zRot" : "zGelb";
+  }
+  const haken = `<td style="white-space:nowrap">
+    <button class="hakBtn ${s.status==="Erledigt"?"aktivG":""}" title="Erledigt abhaken (nochmal klicken = zurück)" onclick="event.stopPropagation();aufgabeHaken(${s.sid})">✓</button>
+    <button class="hakBtn ${s.status==="Entfällt"?"aktivX":""}" title="Nicht mehr notwendig – entfällt (budgetneutral)" onclick="event.stopPropagation();aufgabeEntfaellt(${s.sid})">✕</button></td>`;
+  return `<tr class="klickbar ${zk}" onclick="schaltungDialogOeffnen(${s.sid})">
+    ${haken}
+    ${mitDatum?`<td>${datumDE(s.start)}</td>`:""}
+    ${typZelle}
+    <td><b>${s.kanal}</b></td>
+    <td>${p?p.name:s.prodId}${p2?`<div class="fussnote">+ ${p2.name} (50/50)</div>`:""}</td>
+    <td>${s.medium||""}<div class="fussnote">${s.beschreibung||""}</div></td>
+    <td>${s.wer||"<span class='fussnote'>offen</span>"}</td>
+    <td><span class="pille s${s.status}">${s.status}</span>${s.weiterberechnung?'<div><span class="pille ampelOK">⇄ neutral</span></div>':""}</td>
+    <td>${euro(+s.kosten||0)}</td>
+    <td>${s.ende?"bis "+datumDE(s.ende):""}</td></tr>`;
+}
+const PLAN_REST = "<th>Kanal</th><th>Produktion</th><th>Medium / Maßnahme</th><th>Wer</th><th>Status</th><th>Kosten</th><th>Laufzeit</th></tr>";
+const PLAN_KOPF = "<tr><th>Haken</th>" + PLAN_REST;
+const PLAN_KOPF_TYP = "<tr><th>Haken</th><th>Aufgabe</th>" + PLAN_REST;
+const PLAN_KOPF_DATUM = "<tr><th>Haken</th><th>Datum</th>" + PLAN_REST;
+
+function planKopfleiste(){
+  return `<h2>Projektplan – was, wann, wer</h2>
+    <div class="leiste">
+      <button class="aktion ${planAnsicht==="liste"?"":"sekundaer"} klein" onclick="planAnsicht='liste';zeigeProjektplan()">Aufgabenliste</button>
+      <button class="aktion ${planAnsicht!=="liste"?"":"sekundaer"} klein" onclick="planAnsicht='kalender';zeigeProjektplan()">Kalender</button>
+      <span style="flex:1"></span>
+      <button class="aktion" onclick="icsExport()">Für Outlook exportieren (.ics)</button>
+    </div>`;
+}
+
+function zeigeProjektplan(){
+  if(planAnsicht==="tag" && planTag){ zeigePlanTag(); return; }
+  if(planAnsicht==="kalender"){ zeigePlanKalender(); return; }
+  zeigePlanListe();
+}
+
+function zeigePlanListe(){
+  const heute = new Date().toISOString().slice(0,10);
+  const ueberfaellig = daten.schaltungen.filter(s=>s.status==="Geplant" && s.start && s.start<heute)
+    .sort((a,b)=>a.start.localeCompare(b.start));
+  /* Aktuell laufende Kampagnen: gestartet, Laufzeit geht über heute hinaus */
+  const laufend = daten.schaltungen.filter(s=>s.start && s.ende && s.start<heute && s.ende>heute && s.status!=="Erledigt" && s.status!=="Entfällt")
+    .sort((a,b)=>a.ende.localeCompare(b.ende));
+  /* Tagesgruppen: jeder Tag bündelt Aufgaben ALLER Produktionen –
+     sowohl Starts als auch Enden (Beenden/Abrechnen/Verlängern entscheiden) */
+  const gruppen = {};
+  const gruppe = iso => (gruppen[iso] = gruppen[iso] || {starts:[], enden:[], vas:[]});
+  daten.schaltungen.forEach(s=>{
+    if(s.start && s.start>=heute) gruppe(s.start).starts.push(s);
+    if(s.ende && s.ende>=heute && s.ende!==s.start && s.status!=="Erledigt" && s.status!=="Entfällt") gruppe(s.ende).enden.push(s);
+  });
+  daten.produktionen.filter(p=>p.stufe!=="X" && p.datum>=heute).forEach(p=>{ gruppe(p.datum).vas.push(p); });
+  const tage = Object.keys(gruppen).sort();
+  document.getElementById("inhalt").innerHTML = planKopfleiste() + `
+    ${ueberfaellig.length>0?`
+      <div class="rotbox">⚠ ${ueberfaellig.length} überfällige Aufgabe(n) – zuerst erledigen oder Termin anpassen:</div>
+      <table>${PLAN_KOPF_DATUM}${ueberfaellig.map(s=>planAufgabenZeile(s,true)).join("")}</table>`:""}
+    ${laufend.length>0?`
+      <h3>Aktuell laufende Kampagnen (${laufend.length}) – täglich im Blick behalten</h3>
+      <table>${PLAN_KOPF_TYP}${laufend.map(s=>planAufgabenZeile(s,false,"laufend")).join("")}</table>`:""}
+    ${tage.length===0?'<p class="fussnote">Keine anstehenden Aufgaben. Unter Produktionen Vorschläge übernehmen.</p>':
+      tage.map(iso=>{
+        const g = gruppen[iso];
+        const anzahl = g.starts.length + g.enden.length;
+        const zeilen = g.starts.map(s=>planAufgabenZeile(s,false,"start")).join("")
+                     + g.enden.map(s=>planAufgabenZeile(s,false,"ende")).join("");
+        return `<h3 style="${iso===heute?"color:var(--rot)":""}">${tagLabel(iso)}${anzahl>0?` <span class="fussnote">(${anzahl} Aufgabe${anzahl>1?"n":""})</span>`:""}</h3>
+        ${g.vas.map(p=>`<div class="hinweis" style="cursor:pointer" onclick="zeigeProduktion('${p.id}')">★ <b>Veranstaltung: ${p.name}</b> (${p.genre} · Ring ${p.ring}) – Showtag!</div>`).join("")}
+        ${anzahl>0?`<table>${PLAN_KOPF_TYP}${zeilen}</table>`:""}`;
+      }).join("")}
+    <p class="fussnote" style="margin-top:14px">Jeder Tagesblock bündelt die Aufgaben aller Produktionen: <b>Starten</b> = Maßnahme geht live, <b>Beenden / prüfen</b> = Laufzeit endet. Abhaken per <b>✓</b> (Zeile wird grün), <b>✕</b> = nicht mehr notwendig (grau, zählt nicht mehr gegen das Budget). Farben: <b>gelb</b> = heute fällig oder 1 Tag drüber, <b>rot</b> = 2+ Tage überfällig. Nochmal klicken macht den Haken rückgängig.</p>`;
+}
+
+function zeigePlanKalender(){
+  if(!kalMonat) kalMonat = new Date().toISOString().slice(0,7);
+  const [J,M] = kalMonat.split("-").map(Number);
+  const monatsname = new Date(J, M-1, 1).toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+  const startWt = (new Date(J, M-1, 1).getDay()+6)%7; /* Mo = 0 */
+  const tageImMonat = new Date(J, M, 0).getDate();
+  const heuteIso = new Date().toISOString().slice(0,10);
+  const zellen = [];
+  for(let i=0;i<startWt;i++) zellen.push('<div class="kaltag kalleer"></div>');
+  for(let t=1;t<=tageImMonat;t++){
+    const iso = kalMonat+"-"+String(t).padStart(2,"0");
+    let inhalt = `<div class="kalnum">${t}</div>`;
+    daten.produktionen.filter(p=>p.datum===iso && p.stufe!=="X").forEach(p=>{
+      inhalt += `<div class="kalitem kalva">★ ${p.name}</div>`;
+    });
+    daten.schaltungen.filter(s=>s.start===iso).forEach(s=>{
+      const p = daten.produktionen.find(x=>x.id===s.prodId);
+      const ueberf = s.status==="Geplant" && iso < heuteIso;
+      inhalt += `<div class="kalitem s${s.status}${ueberf?" kalueberf":""}">${s.kanal}: ${p?p.name:s.prodId}${s.weiterberechnung?" ⇄":""}</div>`;
+    });
+    const hatInhalt = inhalt.length > 40;
+    zellen.push(`<div class="kaltag${iso===heuteIso?" kalheute":""}" style="cursor:pointer" title="Tag öffnen" onclick="planTag='${iso}';planAnsicht='tag';zeigeProjektplan()">${inhalt}</div>`);
+  }
+  const anzahlMonat = daten.schaltungen.filter(s=>s.start && s.start.slice(0,7)===kalMonat).length;
+  document.getElementById("inhalt").innerHTML = planKopfleiste() + `
+    <div class="leiste">
+      <button class="aktion sekundaer klein" onclick="kalNav(-1)">← Vormonat</button>
+      <b style="min-width:170px;text-align:center;font-size:17px">${monatsname}</b>
+      <button class="aktion sekundaer klein" onclick="kalNav(1)">Folgemonat →</button>
+      <button class="aktion sekundaer klein" onclick="kalMonat=null;zeigePlanKalender()">Heute</button>
+      <span class="fussnote">${anzahlMonat} Aufgabe(n) in diesem Monat · Tag anklicken für die Detailansicht</span>
+    </div>
+    <div class="kal">
+      ${["Mo","Di","Mi","Do","Fr","Sa","So"].map(w=>`<div class="kalwt">${w}</div>`).join("")}
+      ${zellen.join("")}
+    </div>
+    <p class="fussnote">★ = Veranstaltungstermin · blau geplant, gelb gebucht, grün erledigt · rot umrandet = überfällig · ⇄ = Weiterberechnung (budgetneutral). <b>Auf einen Tag klicken, um alle Details zu sehen.</b></p>
+    <div class="hinweis"><b>Outlook-Anbindung:</b> Der Export-Knopf erzeugt eine Kalenderdatei (.ics) mit allen Aufgaben und Veranstaltungsterminen. In Outlook per Doppelklick öffnen oder über Datei → Öffnen und Exportieren → Kalender importieren – am besten in einen eigenen Kalender „KTS Mediaplan“. Es ist ein Export, keine Live-Verbindung: Nach größeren Planänderungen neu exportieren und den alten KTS-Kalender in Outlook vorher leeren, sonst entstehen Dubletten.</div>
+  `;
+}
+
+function zeigePlanTag(){
+  const iso = planTag;
+  const vas = daten.produktionen.filter(p=>p.datum===iso && p.stufe!=="X");
+  const aufgaben = daten.schaltungen.filter(s=>s.start===iso).sort((a,b)=>a.kanal.localeCompare(b.kanal));
+  const laufend = daten.schaltungen.filter(s=>s.start && s.ende && s.start<iso && s.ende>=iso);
+  document.getElementById("inhalt").innerHTML = planKopfleiste() + `
+    <span class="zurueck" onclick="planAnsicht='kalender';zeigeProjektplan()">← zurück zum Kalender</span>
+    <h3 style="font-size:19px">${tagLabel(iso)}</h3>
+    ${vas.map(p=>`<div class="hinweis" style="cursor:pointer" onclick="zeigeProduktion('${p.id}')">★ <b>Veranstaltung: ${p.name}</b> (${p.genre} · Ring ${p.ring})</div>`).join("")}
+    <h3>An diesem Tag zu starten (${aufgaben.length})</h3>
+    ${aufgaben.length===0?'<p class="fussnote">Keine Aufgaben mit Start an diesem Tag.</p>':
+      `<table>${PLAN_KOPF}${aufgaben.map(s=>planAufgabenZeile(s,false)).join("")}</table>`}
+    ${laufend.length>0?`
+    <h3>Läuft an diesem Tag noch (${laufend.length})</h3>
+    <table>${PLAN_KOPF_DATUM}${laufend.map(s=>planAufgabenZeile(s,true)).join("")}</table>`:""}
+    <div style="margin-top:12px"><button class="aktion sekundaer" onclick="schaltungDialogOeffnen(null, null, '${iso}')">+ Schaltung an diesem Tag anlegen</button></div>
+  `;
+}
+function kalNav(delta){
+  const [J,M] = kalMonat.split("-").map(Number);
+  const d = new Date(J, M-1+delta, 1);
+  kalMonat = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  zeigePlanKalender();
+}
+function icsExport(){
+  const esc = t => String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  const plus1 = iso => { const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+1); return d.toISOString().slice(0,10).replace(/-/g,""); };
+  const z = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KTS Singen//Mediaplaner//DE","X-WR-CALNAME:KTS Mediaplan 2026/27"];
+  daten.produktionen.filter(p=>p.stufe!=="X" && p.datum).forEach(p=>{
+    z.push("BEGIN:VEVENT","UID:kts-va-"+p.id+"@kts-mediaplaner",
+      "DTSTART;VALUE=DATE:"+p.datum.replace(/-/g,""),"DTEND;VALUE=DATE:"+plus1(p.datum),
+      "SUMMARY:"+esc("★ "+p.name+" ("+p.id+")"),"DESCRIPTION:"+esc(p.genre+" · Ring "+p.ring),"END:VEVENT");
+  });
+  daten.schaltungen.filter(s=>s.start).forEach(s=>{
+    const p = daten.produktionen.find(x=>x.id===s.prodId);
+    z.push("BEGIN:VEVENT","UID:kts-s-"+s.sid+"@kts-mediaplaner",
+      "DTSTART;VALUE=DATE:"+s.start.replace(/-/g,""),"DTEND;VALUE=DATE:"+plus1(s.start),
+      "SUMMARY:"+esc("["+s.status+"] "+s.kanal+": "+(p?p.name:s.prodId)),
+      "DESCRIPTION:"+esc((s.medium||"")+" – "+(s.beschreibung||"")+" · Kosten: "+(+s.kosten||0)+" €"
+        +(s.weiterberechnung?" (Weiterberechnung, budgetneutral)":"")
+        +(s.ende?" · Laufzeit bis "+datumDE(s.ende):"")+(s.wer?" · Verantwortlich: "+s.wer:"")),
+      "END:VEVENT");
+  });
+  z.push("END:VCALENDAR");
+  const blob = new Blob([z.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "KTS_Projektplan_2026-27.ics";
+  a.click();
+}
+
+function zeigeAuswertung(){
+  const zeilen = daten.produktionen.map(p=>{
+    const e = daten.ergebnisse[p.id]||{};
+    const kosten = prodAusgaben(p);
+    const kProB = e.besucher>0 ? kosten/e.besucher : null;
+    const quote = e.umsatz>0 ? kosten/e.umsatz*100 : null;
+    const ausl = (e.besucher>0 && e.kapazitaet>0) ? e.besucher/e.kapazitaet*100 : null;
+    return `<tr><td><b>${p.name}</b><div class="fussnote">${datumDE(p.datum)}${p.stufe==="X"?" · Werbung läuft über die Kampagne (Kosten dort)":""}</div></td>
+      <td><input type="number" style="width:90px" value="${e.kapazitaet||""}" placeholder="Plätze" onchange="ergebnis('${p.id}','kapazitaet',this.value)"></td>
+      <td><input type="number" style="width:90px" value="${e.besucher||""}" placeholder="Besucher" onchange="ergebnis('${p.id}','besucher',this.value)"></td>
+      <td><input type="number" style="width:110px" value="${e.umsatz||""}" placeholder="€" onchange="ergebnis('${p.id}','umsatz',this.value)"></td>
+      <td>${ausl!==null?`<span class="pille ${ausl>=80?"ampelOK":ausl>=50?"ampelWarn":"ampelRot"}">${Math.round(ausl)} %</span>`:"–"}</td>
+      <td>${euro(kosten)}</td>
+      <td>${kProB!==null?kProB.toFixed(2).replace(".",",")+" €":"–"}</td>
+      <td>${quote!==null?`<span class="pille ${quote<=20?"ampelOK":quote<=35?"ampelWarn":"ampelRot"}">${Math.round(quote)} %</span>`:"–"}</td></tr>`;
+  }).join("");
+  document.getElementById("inhalt").innerHTML = `
+    <h2>Auswertung – nach der Veranstaltung ausfüllen</h2>
+    <div class="hinweis">Nur drei Zahlen eintragen: <b>Plätze, Besucher, Ticketumsatz</b>. Der Rest rechnet sich selbst.
+    Faustregel als Zielkorridor: Marketingquote (Werbekosten geteilt durch Ticketumsatz) unter 20 % ist gut, über 35 % heißt: beim nächsten Mal Stufe oder Kanäle überdenken.</div>
+    <table><tr><th>Veranstaltung</th><th>Plätze</th><th>Besucher</th><th>Ticketumsatz</th><th>Auslastung</th><th>Werbekosten</th><th>Kosten je Besucher</th><th>Marketingquote</th></tr>${zeilen}</table>
+    <p class="fussnote">Grün/Gelb/Rot bei Auslastung: ab 80 % grün, ab 50 % gelb, darunter rot. Diese Tabelle ist die Grundlage für die Planung der nächsten Saison – bitte konsequent pflegen.</p>
+    <h3 style="margin-top:28px">Saisonvergleich – laufende Saison vs. Archiv</h3>
+    ${vergleichHTML()}`;
+}
+function saisonKennzahlen(rows){
+  const bew = rows.filter(r=>(+r.besucher||0)>0);
+  const umsatz = rows.reduce((a,r)=>a+(+r.umsatz||0),0);
+  const mkt = rows.reduce((a,r)=>a+(+r.marketing||0),0);
+  const besucher = rows.reduce((a,r)=>a+(+r.besucher||0),0);
+  const mitKap = bew.filter(r=>(+r.kapazitaet||0)>0);
+  const ausl = mitKap.length ? mitKap.reduce((a,r)=>a+(+r.besucher)/(+r.kapazitaet),0)/mitKap.length : null;
+  return {anzahl:rows.length, bewertet:bew.length, umsatz, mkt, besucher, ausl,
+    mktProBes: besucher>0 ? mkt/besucher : null, quote: umsatz>0 ? mkt/umsatz : null};
+}
+function aktuelleSaisonZeilen(){
+  return daten.produktionen.map(p=>{
+    const e = daten.ergebnisse[p.id]||{};
+    return {name:p.name, kapazitaet:+e.kapazitaet||0, besucher:+e.besucher||0, umsatz:+e.umsatz||0, marketing:prodAusgaben(p)};
+  });
+}
+function vergleichHTML(){
+  const keys = Object.keys(daten.saisons).sort();
+  if(keys.length===0) return '<p class="fussnote">Noch keine abgeschlossene Saison im Archiv.</p>';
+  const wahl = keys.includes(vglWahl) ? vglWahl : keys[keys.length-1];
+  const alt = saisonKennzahlen(daten.saisons[wahl].produktionen);
+  const akt = saisonKennzahlen(aktuelleSaisonZeilen());
+  const pz = v => v===null||v===undefined ? "–" : Math.round(v*100)+" %";
+  const eu = v => v===null||v===undefined ? "–" : euro(v);
+  const zeile = (label, a, b) => `<tr><td><b>${label}</b></td><td>${a}</td><td>${b}</td></tr>`;
+  const norm = s => (s||"").toLowerCase().replace(/[^a-zäöüß0-9]/g,"");
+  let matches = "";
+  daten.produktionen.filter(p=>p.stufe!=="X").forEach(p=>{
+    const treffer = daten.saisons[wahl].produktionen.filter(r=>norm(r.name)===norm(p.name) && norm(p.name).length>3);
+    if(treffer.length===0) return;
+    const at = saisonKennzahlen(treffer);
+    const e = daten.ergebnisse[p.id]||{};
+    const aktAusl = (e.besucher>0&&e.kapazitaet>0)? e.besucher/e.kapazitaet : null;
+    matches += `<tr><td><b>${p.name}</b>${treffer.length>1?` <span class="fussnote">(${treffer.length} Termine ${wahl})</span>`:""}</td>
+      <td>${pz(at.ausl)}</td><td>${aktAusl!==null?pz(aktAusl):"offen"}</td>
+      <td>${eu(at.umsatz)}</td><td>${e.umsatz>0?eu(e.umsatz):"offen"}</td>
+      <td>${eu(at.mkt)}</td><td>${eu(prodAusgaben(p))}</td></tr>`;
+  });
+  return `
+    <div class="leiste"><label class="fussnote">Vergleichssaison:</label>
+      <select onchange="vglWahl=this.value;zeigeAuswertung()">${keys.map(k=>`<option ${k===wahl?"selected":""}>${k}</option>`).join("")}</select>
+    </div>
+    <table><tr><th>Kennzahl</th><th>Saison ${wahl}</th><th>Saison ${daten.saisonAktuell} (laufend)</th></tr>
+      ${zeile("Produktionen (davon mit Ergebnis)", alt.anzahl+" ("+alt.bewertet+")", akt.anzahl+" ("+akt.bewertet+")")}
+      ${zeile("Ø Auslastung", pz(alt.ausl), pz(akt.ausl))}
+      ${zeile("Besucher gesamt", alt.besucher.toLocaleString("de-DE"), akt.besucher.toLocaleString("de-DE"))}
+      ${zeile("Ticketumsatz gesamt", eu(alt.umsatz), eu(akt.umsatz))}
+      ${zeile("Marketingkosten gesamt", eu(alt.mkt), eu(akt.mkt))}
+      ${zeile("Marketing je Besucher", alt.mktProBes!==null?alt.mktProBes.toFixed(2).replace(".",",")+" €":"–", akt.mktProBes!==null?akt.mktProBes.toFixed(2).replace(".",",")+" €":"–")}
+      ${zeile("Marketingquote", pz(alt.quote), pz(akt.quote))}
+    </table>
+    ${matches?`<h3>Wiederkehrende Produktionen im Direktvergleich</h3>
+    <table><tr><th>Produktion</th><th>Auslastung ${wahl}</th><th>aktuell</th><th>Umsatz ${wahl}</th><th>aktuell</th><th>Marketing ${wahl}</th><th>aktuell</th></tr>${matches}</table>`:""}
+    <p class="fussnote">Die laufende Spalte füllt sich mit jeder eingetragenen Auswertung. Komplette Archivdaten: Reiter „Saisons“.</p>`;
+}
+function ergebnis(id, feld, wert){
+  if(!daten.ergebnisse[id]) daten.ergebnisse[id]={};
+  daten.ergebnisse[id][feld] = +wert||0;
+  speichern(); zeigeAuswertung();
+}
+
+/* ================= SAISONS (Archiv, Vergleich, Abschluss) ================= */
+function zeigeSaisons(){
+  const keys = Object.keys(daten.saisons).sort();
+  const wahl = keys.includes(saisonWahl) ? saisonWahl : keys[keys.length-1];
+  const arch = wahl ? daten.saisons[wahl] : null;
+  const kz = arch ? saisonKennzahlen(arch.produktionen) : null;
+  const pz = v => v===null||v===undefined ? "–" : Math.round(v*100)+" %";
+  document.getElementById("inhalt").innerHTML = `
+    <h2>Saisons – Archiv & Abschluss</h2>
+    <div class="leiste">
+      ${keys.map(k=>`<button class="aktion ${k===wahl?"":"sekundaer"} klein" onclick="saisonWahl='${k}';zeigeSaisons()">${k}</button>`).join("")}
+      <span class="pille sGeplant">${daten.saisonAktuell} – laufend</span>
+      <span style="flex:1"></span>
+      <button class="aktion" onclick="saisonAbschliessen()">Saison ${daten.saisonAktuell} abschließen</button>
+    </div>
+    ${!arch?'<p class="fussnote">Noch keine abgeschlossene Saison im Archiv.</p>':`
+    <div class="karten">
+      <div class="karte"><div class="wert">${kz.anzahl}</div><div class="label">Produktionen ${wahl}</div></div>
+      <div class="karte"><div class="wert">${pz(kz.ausl)}</div><div class="label">Ø Auslastung</div></div>
+      <div class="karte"><div class="wert">${kz.besucher.toLocaleString("de-DE")}</div><div class="label">Besucher gesamt</div></div>
+      <div class="karte"><div class="wert">${euro(kz.umsatz)}</div><div class="label">Ticketumsatz</div></div>
+      <div class="karte"><div class="wert">${euro(kz.mkt)}</div><div class="label">Marketingkosten</div></div>
+      <div class="karte"><div class="wert">${kz.quote!==null?Math.round(kz.quote*100)+" %":"–"}</div><div class="label">Marketingquote</div></div>
+    </div>
+    <table><tr><th>Termin</th><th>Veranstaltung</th><th>Genre</th><th>Ring</th><th>Plätze</th><th>Besucher</th><th>Auslastung</th><th>Umsatz</th><th>Marketing</th><th>Quote</th><th>Note</th><th>Fazit</th></tr>
+    ${arch.produktionen.map(r=>{
+      const ausl = (r.besucher>0&&r.kapazitaet>0)? r.besucher/r.kapazitaet : null;
+      const quote = (r.umsatz>0&&r.marketing>0)? r.marketing/r.umsatz : null;
+      return `<tr><td>${r.datum?datumDE(r.datum):"–"}</td><td><b>${r.name}</b><div class="fussnote">${r.id||""}</div></td>
+      <td>${r.genre||""}</td><td>${r.ring||""}${r.ring2?"/"+r.ring2:""}</td>
+      <td>${r.kapazitaet||"–"}</td><td>${r.besucher||"–"}</td>
+      <td>${ausl!==null?`<span class="pille ${ausl>=0.8?"ampelOK":ausl>=0.5?"ampelWarn":"ampelRot"}">${Math.round(ausl*100)} %</span>`:"–"}</td>
+      <td>${r.umsatz?euro(r.umsatz):"–"}</td><td>${euro(r.marketing||0)}</td>
+      <td>${quote!==null?`<span class="pille ${quote<=0.2?"ampelOK":quote<=0.35?"ampelWarn":"ampelRot"}">${Math.round(quote*100)} %</span>`:"–"}</td>
+      <td>${r.note||"–"}</td><td style="max-width:220px">${r.fazit||""}</td></tr>`;}).join("")}</table>
+    <p class="fussnote">Quelle ${wahl==="2025/26"?"2025/26: Saisonrückblick (KTS_Saisonrueckblick_v7.xlsx), automatisch importiert":wahl+": per Saisonabschluss archiviert"}.</p>`}
+    <div class="hinweis" style="margin-top:18px"><b>Saison abschließen:</b> archiviert alle Produktionen der laufenden Saison ${daten.saisonAktuell} mit ihren Auswertungszahlen als neuen Saison-Reiter und leert die Planung für die Folgesaison. Budget, Stufen-Beträge und Spielregeln bleiben erhalten. Vorher oben rechts „Daten sichern“ klicken – der Abschluss lässt sich nicht rückgängig machen.</div>`;
+}
+function saisonAbschliessen(){
+  const label = daten.saisonAktuell;
+  const rows = daten.produktionen.map(p=>{
+    const e = daten.ergebnisse[p.id]||{};
+    return {id:p.id, ring:p.ring||"", ring2:"", name:p.name, genre:p.genre||"", datum:p.datum||"",
+      kapazitaet:+e.kapazitaet||0, besucher:+e.besucher||0, prodkosten:0,
+      marketing:Math.round(prodAusgaben(p)), umsatz:+e.umsatz||0,
+      punkte:"", intensitaet:p.stufe, note:"", fazit:"", wieder:""};
+  });
+  if(rows.length===0){ alert("Keine Produktionen vorhanden – nichts zu archivieren."); return; }
+  const offen = rows.filter(r=>r.besucher===0).length;
+  if(!confirm("Saison "+label+" abschließen?\n"+rows.length+" Produktionen werden archiviert"
+    +(offen>0?" – Achtung: "+offen+" davon ohne eingetragene Besucherzahlen!":"")
+    +"\nPlanung, Schaltungen und Auswertung werden für die neue Saison geleert.\nBudget und Einstellungen bleiben erhalten.")) return;
+  if(daten.saisons[label] && !confirm("Für "+label+" existiert bereits ein Archiv. Wirklich überschreiben?")) return;
+  let vorschlag = label;
+  const m = label.match(/^(\d{4})\/(\d{2})$/);
+  if(m) vorschlag = (+m[1]+1)+"/"+String(+m[2]+1).padStart(2,"0");
+  const neu = prompt("Bezeichnung der neuen Saison:", vorschlag);
+  if(!neu) return;
+  daten.saisons[label] = { produktionen: rows };
+  daten.saisonAktuell = neu.trim();
+  daten.produktionen = []; daten.schaltungen = []; daten.ergebnisse = {}; daten.naechsteSchaltungId = 1;
+  saisonWahl = label;
+  speichern();
+  const kopf = document.querySelector("header .saison");
+  if(kopf) kopf.textContent = "Saison "+daten.saisonAktuell+" · Marketingbudget "+euro(daten.budgetGesamt);
+  zeigeSaisons();
+}
+function produktionDialogOeffnen(){
+  document.getElementById("pdProfil").innerHTML = Object.entries(PROFILE).map(([k,pr])=>`<option value="${k}">${pr.name}</option>`).join("");
+  ["pdName","pdGenre","pdDatum"].forEach(i=>document.getElementById(i).value="");
+  document.getElementById("produktionDialog").showModal();
+}
+function produktionSpeichern(){
+  const name = document.getElementById("pdName").value.trim();
+  if(!name){ alert("Bitte einen Namen für die Veranstaltung eingeben."); return; }
+  const jj = (daten.saisonAktuell.split("/")[1]||"XX").slice(-2);
+  let n = daten.produktionen.length+1, id;
+  do { id = jj+"-"+String(n).padStart(3,"0"); n++; } while(daten.produktionen.some(p=>p.id===id));
+  daten.produktionen.push({id, saison:daten.saisonAktuell, name,
+    genre:document.getElementById("pdGenre").value, ring:document.getElementById("pdRing").value,
+    datum:document.getElementById("pdDatum").value, stufe:document.getElementById("pdStufe").value,
+    profil:document.getElementById("pdProfil").value, notiz:""});
+  speichern();
+  document.getElementById("produktionDialog").close();
+  zeigeTab("produktionen");
+}
+function zeigeSpielregeln(){
+  document.getElementById("inhalt").innerHTML = `
+    <h2>Spielregeln – so wird geschaltet</h2>
+    <div class="regel"><b>1. Tickets werden spät gekauft, Aufmerksamkeit entsteht früh.</b> Sechs bis acht Wochen vorher bekannt machen (Social, Plakat, Presse), in den letzten zwei bis drei Wochen verkaufen (Erinnerung, klarer Ticket-Hinweis). Wer sein ganzes Geld acht Wochen vorher verballert, hat zum Kaufzeitpunkt nichts mehr übrig.</div>
+    <div class="regel"><b>2. Der Print-Irrtum.</b> „Ältere lesen halt Zeitung" stimmt so nicht mehr. Die 60- bis 69-Jährigen verbringen laut ARD/ZDF-Medienstudie 2025 im Schnitt nur noch rund eine Viertelstunde am Tag mit gedruckten Zeitungen – aber über die Hälfte der 50- bis 69-Jährigen ist regelmäßig in sozialen Medien unterwegs, vor allem auf Facebook. Print wirkt als vertrauter Begleiter und Erinnerung, verkauft aber selten allein. Deshalb: Print ja, aber klein, spät und immer mit Ticket-Hinweis – nie als Hauptkanal.</div>
+    <div class="regel"><b>3. Abo-Produktionen brauchen kaum Werbung.</b> Kammerkonzerte, Studiokonzerte und Ring-Vorstellungen sind über Abonnements weitgehend gefüllt. Dort zahlt jede breite Schaltung auf Plätze ein, die schon verkauft sind. Stufe C reicht: Newsletter, Presse, gezielte Restkarten-Posts, Kooperationen (Musikschulen, Kirchen, Vereine).</div>
+    <div class="regel"><b>4. Geld verliert man mit Streuverlust.</b> Radiospots für Nischenkonzerte, große Image-Anzeigen ohne Ticket-Hinweis, Plakate für Abo-Vorstellungen, Social-Werbung ohne Video bei visuellen Shows – das sind die Klassiker. Radio nur für Zugpferde mit breitem Publikum. Im Zweifel: Kanal streichen, Geld in die Reserve.</div>
+    <div class="regel"><b>5. Kinder- und Familienstücke laufen über die Eltern.</b> Zielgruppe ist nicht das Kind, sondern Eltern und Großeltern (30–45 und 55+) – erreichbar über Facebook/Instagram und direkt über Schulen, Kitas und Vereine. Kooperation schlägt hier jede Anzeige.</div>
+    <div class="regel"><b>6. „Social Media“ ist nicht ein Kanal, sondern drei.</b> Laut ARD/ZDF-Medienstudie 2025 liegt das Durchschnittsalter bei Instagram bei 37 Jahren (= Eltern-Zielgruppe), bei Facebook bei 45 (und alternd – erreicht aber die 50–69er, die dort vor allem Artikel lesen), bei TikTok bei 32. Jüngere schauen Videos und Stories, Ältere lesen Bild-Text-Posts. Deshalb steht in jeder Social-Aufgabe die Plattform-Gewichtung des jeweiligen Zielgruppen-Profils gleich mit drin – einfach so buchen wie angegeben. Für junge Programme (z. B. Techno-Ballett) gilt das Profil „Jung & Urban“: nur Video, Instagram + TikTok, Print null.</div>
+    <div class="regel"><b>7. Erst messen, dann meinen.</b> Nach jeder Veranstaltung drei Zahlen in die Auswertung: Plätze, Besucher, Umsatz. Nach einer Saison weiß das Haus schwarz auf weiß, welcher Kanal verkauft – und diskutiert nicht mehr über Bauchgefühle.</div>
+    <div class="warnbox"><b>Reserve:</b> Rund 14.000 € der 80.000 € sind bewusst nicht verplant. Sie sind für Nachsteuern da: Wenn drei Wochen vor einem Termin der Vorverkauf schwach ist, gezielt Social-Verkaufskampagne und Newsletter-Last-Call nachlegen – nicht für „war noch Geld übrig"-Anzeigen im Frühjahr.</div>
+    <p class="fussnote">Quelle Mediennutzung: ARD/ZDF-Medienstudie 2025 (media-perspektiven.de). Faustregeln zu Kaufzeitpunkt und Quoten sind Erfahrungswerte aus dem Live-Entertainment, keine Studienwerte.</p>`;
+}
+
+document.querySelector("header .saison").textContent = "Saison "+daten.saisonAktuell+" · Marketingbudget " + euro(daten.budgetGesamt);
+zeigeTab("uebersicht");
+initCloud();
+</script>
+</body>
+</html>
