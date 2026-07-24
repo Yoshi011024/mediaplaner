@@ -97,6 +97,7 @@
     <button class="aktion sekundaer klein" style="background:#fff" onclick="datenExport()">Daten sichern</button>
     <button class="aktion sekundaer klein" style="background:#fff" onclick="document.getElementById('importDatei').click()">Daten laden</button>
     <input type="file" id="importDatei" accept=".json" style="display:none" onchange="datenImport(this)">
+    <button class="aktion sekundaer klein" style="background:#fff" onclick="abmelden()" title="Anmeldung auf diesem Rechner aufheben">Abmelden</button>
   </span>
 </header>
 <nav id="hauptnav">
@@ -312,14 +313,103 @@ function lokalSichern(){
     localStorage.setItem(SPEICHER, JSON.stringify({__cache:true, version:syncVersion, dirty:syncDirty, daten:daten}));
   }catch(e){}
 }
-function sbFetch(pfad, opt){
+/* ---------- Anmeldung (gemeinsamer Team-Zugang über Supabase Auth) ---------- */
+const AUTH_EMAIL = "team@kts-singen.de";  /* fest hinterlegter Team-Zugang */
+const AUTH_SPEICHER = SPEICHER + "_auth";
+
+function authSession(){
+  try{
+    const s = JSON.parse(localStorage.getItem(AUTH_SPEICHER));
+    if(s && s.access_token) return s;
+  }catch(e){}
+  return null;
+}
+function authSpeichern(tok){
+  try{ localStorage.setItem(AUTH_SPEICHER, JSON.stringify({access_token:tok.access_token,
+    refresh_token:tok.refresh_token, expires_at: Date.now() + ((tok.expires_in||3600)-60)*1000})); }catch(e){}
+}
+function abmelden(){
+  if(!cloudAktiv()){ alert("Kein Server eingetragen – keine Anmeldung aktiv."); return; }
+  if(!confirm("Anmeldung auf diesem Rechner aufheben? Beim nächsten Öffnen wird wieder das Team-Passwort gebraucht.")) return;
+  try{ localStorage.removeItem(AUTH_SPEICHER); }catch(e){}
+  location.reload();
+}
+async function anmelden(passwort){
+  const r = await fetch(SYNC_URL + "/auth/v1/token?grant_type=password", {method:"POST",
+    headers:{"apikey":SYNC_KEY, "Content-Type":"application/json"},
+    body: JSON.stringify({email:AUTH_EMAIL, password:passwort})});
+  if(!r.ok) return false;
+  authSpeichern(await r.json());
+  return true;
+}
+async function tokenErneuern(){
+  const s = authSession();
+  if(!s || !s.refresh_token) return false;
+  try{
+    const r = await fetch(SYNC_URL + "/auth/v1/token?grant_type=refresh_token", {method:"POST",
+      headers:{"apikey":SYNC_KEY, "Content-Type":"application/json"},
+      body: JSON.stringify({refresh_token:s.refresh_token})});
+    if(!r.ok) return false;
+    authSpeichern(await r.json());
+    return true;
+  }catch(e){ return false; }
+}
+function loginZeigen(){
+  syncStatus("Anmeldung erforderlich","gelb");
+  if(document.getElementById("loginOverlay")) return;
+  const o = document.createElement("div");
+  o.id = "loginOverlay";
+  o.style.cssText = "position:fixed;inset:0;z-index:2000;background:var(--text);display:flex;align-items:center;justify-content:center;";
+  o.innerHTML = '<div style="background:#fff;border-radius:12px;padding:28px 30px;max-width:380px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.4);">'
+    + '<h3 style="margin:0 0 6px;font-size:18px;">KTS Singen · Mediaplaner</h3>'
+    + '<p style="margin:0 0 14px;color:var(--grau);font-size:14px;">Bitte das Team-Passwort eingeben. Der Browser merkt sich die Anmeldung auf diesem Rechner.</p>'
+    + '<input type="password" id="loginPw" style="width:100%;padding:10px;border:1px solid var(--rand);border-radius:8px;font-size:16px;" placeholder="Team-Passwort" autocomplete="current-password">'
+    + '<div id="loginFehler" style="color:var(--rot);font-size:13px;min-height:18px;margin:6px 0;"></div>'
+    + '<button class="aktion" style="width:100%;" onclick="loginVersuch()">Anmelden</button></div>';
+  document.body.appendChild(o);
+  const pw = document.getElementById("loginPw");
+  pw.addEventListener("keydown", e => { if(e.key === "Enter") loginVersuch(); });
+  pw.focus();
+}
+async function loginVersuch(){
+  const pw = document.getElementById("loginPw").value;
+  const f = document.getElementById("loginFehler");
+  if(!pw){ f.textContent = "Bitte Passwort eingeben."; return; }
+  f.textContent = "prüfe…";
+  let ok = false;
+  try{ ok = await anmelden(pw); }catch(e){}
+  if(ok){
+    const o = document.getElementById("loginOverlay"); if(o) o.remove();
+    initCloud();
+  } else {
+    f.textContent = "Passwort falsch oder keine Verbindung zum Server.";
+  }
+}
+async function sbFetch(pfad, opt){
   opt = opt || {};
-  opt.headers = Object.assign({"apikey":SYNC_KEY, "Authorization":"Bearer "+SYNC_KEY, "Content-Type":"application/json"}, opt.headers||{});
-  return fetch(SYNC_URL + "/rest/v1/" + pfad, opt);
+  let s = authSession();
+  if(s && Date.now() > s.expires_at){ await tokenErneuern(); s = authSession(); }
+  opt.headers = Object.assign({"apikey":SYNC_KEY,
+    "Authorization":"Bearer " + (s ? s.access_token : SYNC_KEY),
+    "Content-Type":"application/json"}, opt.headers||{});
+  let r = await fetch(SYNC_URL + "/rest/v1/" + pfad, opt);
+  if((r.status === 401 || r.status === 403) && s){
+    if(await tokenErneuern()){
+      const s2 = authSession();
+      opt.headers["Authorization"] = "Bearer " + s2.access_token;
+      r = await fetch(SYNC_URL + "/rest/v1/" + pfad, opt);
+    }
+    if(r.status === 401 || r.status === 403){
+      try{ localStorage.removeItem(AUTH_SPEICHER); }catch(e){}
+      loginZeigen();
+    }
+  }
+  return r;
 }
 
 async function initCloud(){
   if(!cloudAktiv()){ syncStatus("nur lokal – kein Server eingetragen","grau"); return; }
+  if(!authSession()){ loginZeigen(); return; }
   syncStatus("lade…","gelb");
   try{
     const r = await sbFetch("mediaplan?id=eq."+PLAN_ID+"&select=daten,version");
@@ -349,7 +439,7 @@ async function initCloud(){
   }catch(e){
     syncStatus("offline – Änderungen lokal gepuffert","rot");
   }
-  setInterval(pollServer, 60000);
+  if(!window.__pollLaeuft){ window.__pollLaeuft = true; setInterval(pollServer, 60000); }
 }
 
 async function pushServer(){
