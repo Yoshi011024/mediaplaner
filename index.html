@@ -6,18 +6,20 @@
 <title>KTS Singen – Mediaplaner 2026/27</title>
 <style>
   :root{
-    --blau:#1d4e89; --blau-hell:#eaf1f8; --gruen:#2e7d32; --gruen-hell:#e6f3e6;
+    /* KTS Singen Farbwelt: Magenta + Gold (aus der Sponsoring-Praesentation) */
+    --blau:#990066; --blau-hell:#f4eef3; --gruen:#2e7d32; --gruen-hell:#e6f3e6;
     --gelb:#b26a00; --gelb-hell:#fdf3e0; --rot:#b3261e; --rot-hell:#fbeaea;
-    --grau:#5f6368; --grau-hell:#f4f5f7; --rand:#d9dde3; --text:#1f2430;
+    --grau:#6e6870; --grau-hell:#ece6eb; --rand:#d9d2dc; --text:#1d1a1e;
+    --gold:#ffcc66;
   }
   *{box-sizing:border-box;}
-  body{font-family:'Segoe UI',system-ui,Arial,sans-serif;margin:0;background:#fafbfc;color:var(--text);font-size:16px;}
-  header{background:var(--blau);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif;margin:0;background:#fbf9fa;color:var(--text);font-size:16px;}
+  header{background:#1d1a1e;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--gold);}
   header h1{font-size:20px;margin:0;font-weight:600;}
-  header .saison{opacity:.8;font-size:14px;}
+  header .saison{color:var(--gold);font-size:14px;}
   nav{display:flex;background:#fff;border-bottom:2px solid var(--rand);padding:0 12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;}
   nav button{border:none;background:none;padding:14px 18px;font-size:16px;cursor:pointer;color:var(--grau);border-bottom:3px solid transparent;font-weight:500;}
-  nav button.aktiv{color:var(--blau);border-bottom-color:var(--blau);font-weight:700;}
+  nav button.aktiv{color:var(--blau);border-bottom-color:var(--gold);font-weight:700;}
   main{padding:20px;max-width:1250px;margin:0 auto;}
   h2{font-size:20px;margin:8px 0 14px;}
   h3{font-size:16px;margin:16px 0 8px;}
